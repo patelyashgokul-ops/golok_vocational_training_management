@@ -104,6 +104,12 @@ class Instructor(models.Model):
     def action_batches(self):
         return self._related_action("batch", "instructor_ids")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any("batch_ids" in vals for vals in vals_list) or self.env.context.get("default_batch_ids"):
+            raise AccessError(_("Assign instructors from the batch."))
+        return super().create(vals_list)
+
     def _check_active(self):
         super()._check_active()
         for instructor in self:
@@ -118,7 +124,7 @@ class Instructor(models.Model):
             if not record.active:
                 continue
             record._check_active()
-            if not record.qualification.strip() or not record.trade_ids:
+            if not (record.qualification or "").strip() or not record.trade_ids:
                 raise ValidationError(_("Specify an instructor qualification and at least one trade."))
             if any(not trade.active for trade in record.with_context(active_test=False).trade_ids):
                 raise ValidationError(_("Select active trades for this instructor."))
