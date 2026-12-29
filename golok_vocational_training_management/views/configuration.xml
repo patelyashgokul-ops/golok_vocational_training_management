@@ -1,0 +1,213 @@
+<odoo>
+    <menuitem id="menu_training" name="Vocational Training" sequence="45" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+    <menuitem id="menu_configuration" name="Configuration" parent="menu_training" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+    <record id="view_institute_list" model="ir.ui.view">
+        <field name="name">golok.vti.institute.list</field>
+        <field name="model">golok.vti.institute</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="minimum_attendance"/>
+                <field name="require_fee_clearance"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_institute_form" model="ir.ui.view">
+        <field name="name">golok.vti.institute.form</field>
+        <field name="model">golok.vti.institute</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="company_id" readonly="id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+
+                    </group>
+                    <group string="Completion and Certification">
+                        <field name="minimum_attendance"/>
+                        <field name="require_fee_clearance"/>
+                    </group>
+                    <p>Students must complete all required practical minutes and have approved passing results for every mandatory assessment.</p>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_institute" model="ir.actions.act_window">
+        <field name="name">Institute Settings</field>
+        <field name="res_model">golok.vti.institute</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_institute" name="Institute Settings" parent="menu_configuration"
+              action="action_institute" sequence="10" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+    <record id="view_year_list" model="ir.ui.view">
+        <field name="name">golok.vti.year.list</field>
+        <field name="model">golok.vti.year</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="institute_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_year_form" model="ir.ui.view">
+        <field name="name">golok.vti.year.form</field>
+        <field name="model">golok.vti.year</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="company_id" readonly="id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        <field name="institute_id" domain="[('company_id', '=', company_id)]" options="{'no_quick_create': True}"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_year" model="ir.actions.act_window">
+        <field name="name">Academic Years</field>
+        <field name="res_model">golok.vti.year</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_year" name="Academic Years" parent="menu_configuration"
+              action="action_year" sequence="11" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+    <record id="view_period_list" model="ir.ui.view">
+        <field name="name">golok.vti.period.list</field>
+        <field name="model">golok.vti.period</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="institute_id"/>
+                <field name="year_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_period_form" model="ir.ui.view">
+        <field name="name">golok.vti.period.form</field>
+        <field name="model">golok.vti.period</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="company_id" readonly="id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        <field name="institute_id" domain="[('company_id', '=', company_id)]" options="{'no_quick_create': True}"/>
+                        <field name="year_id" domain="[('company_id', '=', company_id)]" options="{'no_quick_create': True}"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_period" model="ir.actions.act_window">
+        <field name="name">Academic Periods</field>
+        <field name="res_model">golok.vti.period</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_period" name="Academic Periods" parent="menu_configuration"
+              action="action_period" sequence="12" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+    <record id="view_department_list" model="ir.ui.view">
+        <field name="name">golok.vti.department.list</field>
+        <field name="model">golok.vti.department</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="institute_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_department_form" model="ir.ui.view">
+        <field name="name">golok.vti.department.form</field>
+        <field name="model">golok.vti.department</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="company_id" readonly="id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        <field name="institute_id" domain="[('company_id', '=', company_id)]" options="{'no_quick_create': True}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_department" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">golok.vti.department</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_department" name="Departments" parent="menu_configuration"
+              action="action_department" sequence="13" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+    <record id="view_category_list" model="ir.ui.view">
+        <field name="name">golok.vti.category.list</field>
+        <field name="model">golok.vti.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="institute_id"/>
+                <field name="department_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_category_form" model="ir.ui.view">
+        <field name="name">golok.vti.category.form</field>
+        <field name="model">golok.vti.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="company_id" readonly="id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        <field name="institute_id" domain="[('company_id', '=', company_id)]" options="{'no_quick_create': True}"/>
+                        <field name="department_id" domain="[('company_id', '=', company_id)]" options="{'no_quick_create': True}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_category" model="ir.actions.act_window">
+        <field name="name">Categories</field>
+        <field name="res_model">golok.vti.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_category" name="Categories" parent="menu_configuration"
+              action="action_category" sequence="14" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
+</odoo>

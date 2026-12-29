@@ -1,1 +1,1 @@
-# Vocational Training Institute Management
+from . import models

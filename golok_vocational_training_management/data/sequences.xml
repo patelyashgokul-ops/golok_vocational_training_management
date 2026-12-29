@@ -1,0 +1,37 @@
+<odoo noupdate="1">
+    <record id="sequence_institute" model="ir.sequence">
+        <field name="name">Vocational Training / Institute Settings</field>
+        <field name="code">golok.vti.institute</field>
+        <field name="prefix">INS-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_year" model="ir.sequence">
+        <field name="name">Vocational Training / Academic Years</field>
+        <field name="code">golok.vti.year</field>
+        <field name="prefix">AY-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_period" model="ir.sequence">
+        <field name="name">Vocational Training / Academic Periods</field>
+        <field name="code">golok.vti.period</field>
+        <field name="prefix">PER-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_department" model="ir.sequence">
+        <field name="name">Vocational Training / Departments</field>
+        <field name="code">golok.vti.department</field>
+        <field name="prefix">DEP-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_category" model="ir.sequence">
+        <field name="name">Vocational Training / Categories</field>
+        <field name="code">golok.vti.category</field>
+        <field name="prefix">CAT-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
