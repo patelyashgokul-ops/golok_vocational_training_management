@@ -88,52 +88,52 @@ class Dashboard(models.AbstractModel):
             students = []
             if dims:
                 students = [("id", "in", env["golok.vti.enrollment"].search(scope + enrollment).student_id.ids)]
-            card("students", _("Students"), "student", students, icon="graduation-cap")
+            card("students", _("Students"), "student", students, icon="school")
         if academic:
             batches = env["golok.vti.batch"].search(scope + batch)
             courses = [("trade_id", "=", trade_id)] if trade_id else []
             if year_id or not roster:
                 courses.append(("id", "in", batches.course_id.ids))
-            card("courses", _("Active courses"), "course", courses, icon="book")
-            card("batches", _("Active batches"), "batch", batch, icon="users")
+            card("courses", _("Active courses"), "course", courses, icon="menu_book")
+            card("batches", _("Active batches"), "batch", batch, icon="groups")
         if staff or "lab" in roles or "instructor" in roles:
             sessions = dimension("dashboard_") + [("state", "!=", "cancelled")]
             if staff or "lab" in roles:
                 labs = []
                 if dims:
                     labs = [("id", "in", env["golok.vti.session"].search(scope + sessions).lab_id.ids)]
-                card("labs", _("Labs & workshops"), "lab", labs, icon="flask")
+                card("labs", _("Labs & workshops"), "lab", labs, icon="science")
             if staff:
                 teachers = [("id", "in", batches.instructor_ids.ids)] if dims else []
-                card("instructors", _("Instructors"), "instructor", teachers, icon="user")
+                card("instructors", _("Instructors"), "instructor", teachers, icon="person")
             card("sessions", _("Scheduled sessions"), "session",
-                 sessions + [("state", "=", "scheduled")], icon="calendar")
+                 sessions + [("state", "=", "scheduled")], icon="calendar_today")
             card("live", _("In progress"), "session",
-                 sessions + [("state", "=", "in_progress")], icon="clock-o")
+                 sessions + [("state", "=", "in_progress")], icon="schedule")
         if roster:
-            card("incomplete", _("Training hours remaining"), "enrollment",
+            card("incomplete", _("Incomplete training"), "enrollment",
                  enrollment + ["|", ("practical_remaining", ">", 0), ("theory_remaining", ">", 0)],
-                 "hours_report", icon="hourglass-half")
+                 "hours_report", icon="hourglass_empty")
         if staff or roles & {"exam", "instructor"}:
             card("review", _("Submitted assessments"), "attempt",
-                 dimension("dashboard_") + [("state", "=", "submitted")], icon="pencil-square-o")
+                 dimension("dashboard_") + [("state", "=", "submitted")], icon="assignment")
             if "exam" in roles or "instructor" in roles:
                 card("drafts", _("Draft assessments"), "attempt",
-                     dimension("dashboard_") + [("state", "=", "draft")], icon="pencil")
+                     dimension("dashboard_") + [("state", "=", "draft")], icon="edit")
         if lead or "certificate" in roles:
             card("eligible", _("Eligible to issue"), "enrollment",
-                 enrollment + [("eligible", "=", True)], "eligibility", icon="check-circle")
+                 enrollment + [("eligible", "=", True)], "eligibility", icon="check_circle")
             card("issued", _("Issued certificates"), "certificate",
-                 dimension("enrollment_id.report_") + [("state", "=", "issued")], "certificates", icon="certificate")
+                 dimension("enrollment_id.report_") + [("state", "=", "issued")], "certificates", icon="workspace_premium")
         if "accountant" in roles and user.has_group("account.group_account_invoice"):
             fees = dimension("dashboard_")
             plans = env["golok.vti.fee"].search(scope + fees)
-            card("plans", _("Fee plans"), "fee", fees, "finance_report", icon="file-text-o")
+            card("plans", _("Fee plans"), "fee", fees, "finance_report", icon="description")
             for currency, totals in plans._currency_totals():
                 for metric, label in (("paid", _("Paid")), ("due", _("Outstanding"))):
                     card(f"{metric}_{currency.id}", f"{label} · {currency.name}", "fee",
                          fees + [("currency_id", "=", currency.id)], "finance_report",
-                         currency.format(totals[metric]), "money")
+                         currency.format(totals[metric]), "payments")
         if key is None:
             return data
         if not isinstance(key, str) or key not in actions:

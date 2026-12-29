@@ -8,7 +8,7 @@
                         <h1>Institute overview</h1>
                     </div>
                     <button class="btn" t-on-click="() => this.load()" aria-label="Refresh overview">
-                        <i class="fa fa-refresh" aria-hidden="true"/> Refresh
+                        <i class="oi" data-icon="refresh" aria-hidden="true"/> Refresh
                     </button>
                 </header>
                 <t t-set="data" t-value="this.data()"/>
@@ -41,8 +41,8 @@
                     <p class="vti-note" role="status" t-if="data.cards.every(c => !c.value)">No matching records. Try a different selection.</p>
                     <section class="vti-cards" aria-label="Training indicators">
                         <button t-foreach="data.cards" t-as="card" t-key="card.key" t-att-data-kpi="card.key" t-on-click="() => this.load(card.key)">
-                            <i t-att-class="'fa fa-' + card.icon" aria-hidden="true"/>
-                            <i class="fa fa-angle-right" aria-hidden="true"/>
+                            <i class="oi" t-att-data-icon="card.icon" aria-hidden="true"/>
+                            <i class="oi" data-icon="chevron_right" aria-hidden="true"/>
                             <strong t-esc="card.value"/>
                             <span t-esc="card.label"/>
                         </button>
