@@ -124,3 +124,10 @@ access_history_coordinator,vti.history.coordinator,golok.vti.history,group_coord
 access_history_viewer,vti.history.viewer,golok.vti.history,group_viewer,r,
 rule_transfer_wizard_company,vti.transfer_wizard.company,golok.vti.transfer.wizard,,crud,"[('company_id', 'in', company_ids)]"
 access_transfer_wizard_admin,vti.transfer_wizard.admin,golok.vti.transfer.wizard,group_admin,crud,
+rule_session_company,vti.session.company,golok.vti.session,,crud,"[('company_id', 'in', company_ids)]"
+access_session_admin,vti.session.admin,golok.vti.session,group_admin,cru,
+access_session_manager,vti.session.manager,golok.vti.session,group_manager,cru,
+access_session_coordinator,vti.session.coordinator,golok.vti.session,group_coordinator,cru,
+access_session_viewer,vti.session.viewer,golok.vti.session,group_viewer,r,
+access_session_instructor,vti.session.instructor,golok.vti.session,group_instructor,r,"[('instructor_id.user_id','=',user.id), ('state','!=','draft')]"
+access_session_lab,vti.session.lab,golok.vti.session,group_lab,r,"[('lab_id','!=',False), ('state','!=','draft')]"

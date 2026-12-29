@@ -17,6 +17,7 @@
         "views/academics.xml",
         "views/resources.xml",
         "views/admissions.xml",
+        "views/scheduling.xml",
     ],
     "application": True,
     "installable": True,

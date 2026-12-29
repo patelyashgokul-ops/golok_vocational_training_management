@@ -59,10 +59,13 @@ class Schedulable(models.AbstractModel):
     def action_blocks(self):
         return self._related_action("block", self._block_field)
 
-    def _check_bookings(self, start, end):
-        """Session integration point for checking existing bookings under lock."""
+    def _check_bookings(self, start, end, session_id=None):
+        self.ensure_one()
+        self.env["golok.vti.session"]._check_conflict(
+            self._block_field, self.ids, start, end, session_id,
+        )
 
-    def _check_slot(self, start, end, exclude=None):
+    def _check_slot(self, start, end, exclude=None, session_id=None):
         self.ensure_one()
         self._check_active()
         if start >= end:
@@ -73,7 +76,7 @@ class Schedulable(models.AbstractModel):
             ("id", "!=", exclude or 0), ("start_at", "<", end), ("end_at", ">", start),
         ], limit=1):
             raise ValidationError(_("This resource is unavailable during the selected time."))
-        self._check_bookings(start, end)
+        self._check_bookings(start, end, session_id)
 
 
 class Instructor(models.Model):
