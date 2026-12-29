@@ -1,0 +1,194 @@
+<odoo>
+    <record id="view_student_list" model="ir.ui.view">
+        <field name="name">golok.vti.student.list</field>
+        <field name="model">golok.vti.student</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" string="Student ID"/>
+                <field name="partner_id"/>
+                <field name="institute_id"/>
+                <field name="enrollment_count"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_student_form" model="ir.ui.view">
+        <field name="name">golok.vti.student.form</field>
+        <field name="model">golok.vti.student</field>
+        <field name="arch" type="xml">
+            <form duplicate="0">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_enrollments" type="object" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="enrollment_count" widget="statinfo" string="Enrollments"/>
+                        </button>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="code" string="Student ID" readonly="id"/>
+                        <field name="partner_id" readonly="id"/>
+                        <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        <field name="institute_id" readonly="id" options="{'no_create': True}"/>
+                    </group>
+                    <notebook>
+                        <page name="enrollments" string="Enrollment History">
+                            <field name="enrollment_ids" readonly="1"/>
+                        </page>
+                        <page name="documents" string="Documents" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission">
+                            <field name="document_ids">
+                                <list editable="bottom" delete="0">
+                                    <field name="name"/>
+                                    <field name="file" filename="name"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_student_search" model="ir.ui.view">
+        <field name="name">golok.vti.student.search</field>
+        <field name="model">golok.vti.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="code"/>
+                <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_enrollment_list" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.list</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <field name="name" string="Enrollment ID"/>
+                <field name="student_id"/>
+                <field name="course_id"/>
+                <field name="batch_id"/>
+                <field name="confirmed_at"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_enrollment_form" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.form</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="arch" type="xml">
+            <form duplicate="0">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Admission" class="btn-primary" invisible="state != 'draft'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
+                    <button name="action_start" type="object" string="Start Training" class="btn-primary" invisible="state != 'confirmed'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
+                    <button name="action_transfer" type="object" string="Transfer Batch" invisible="state not in ('confirmed', 'in_progress')" groups="golok_vocational_training_management.group_admin"/>
+                    <button name="action_cancel" type="object" string="Cancel Enrollment" confirm="Cancel this enrollment and release its seat?" invisible="state == 'cancelled'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress"/>
+                </header>
+                <sheet>
+                    <h1 invisible="not id"><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="student_id" readonly="state != 'draft'" options="{'no_quick_create': True}"/>
+                            <field name="batch_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="course_id" invisible="not id"/>
+                        </group>
+                        <group invisible="not confirmed_at">
+                            <field name="confirmed_at"/>
+                            <field name="confirmed_by"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="fee"/>
+                            <field name="fee_product_tmpl_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="terms" string="Admission Terms" invisible="not confirmed_at">
+                            <group>
+                                <field name="course_title"/>
+                                <field name="theory_minutes"/>
+                                <field name="practical_minutes"/>
+                                <field name="terms_summary" nolabel="1" colspan="2"/>
+                            </group>
+                        </page>
+                        <page name="history" string="History">
+                            <field name="history_ids">
+                                <list>
+                                    <field name="event_at"/>
+                                    <field name="event"/>
+                                    <field name="actor_id"/>
+                                    <field name="source_id"/>
+                                    <field name="destination_id"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_transfer_form" model="ir.ui.view">
+        <field name="name">golok.vti.transfer.wizard.form</field>
+        <field name="model">golok.vti.transfer.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="enrollment_id" force_save="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="course_id"/>
+                    <field name="source_id" force_save="1"/>
+                    <field name="destination_id" options="{'no_create': True}"
+                           domain="[('company_id','=',company_id),('course_id','=',course_id),('id','!=',source_id),('active','=',True)]"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_apply" string="Transfer" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_batch_places" model="ir.ui.view">
+        <field name="name">golok.vti.batch.places</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="inherit_id" ref="view_batch_form"/>
+        <field name="arch" type="xml">
+            <field name="capacity" position="after">
+                <field name="available_places"/>
+            </field>
+            <div name="button_box" position="inside">
+                <button name="action_enrollments" type="object" class="oe_stat_button" icon="fa-users" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer">
+                    <field name="occupied_places" widget="statinfo" string="Occupied Seats"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_batch_list_places" model="ir.ui.view">
+        <field name="name">golok.vti.batch.list.places</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="inherit_id" ref="view_batch_list"/>
+        <field name="arch" type="xml">
+            <field name="capacity" position="after">
+                <field name="available_places"/>
+            </field>
+        </field>
+    </record>
+    <record id="action_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">golok.vti.student</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_enrollment" model="ir.actions.act_window">
+        <field name="name">Enrollments</field>
+        <field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_admissions" name="Admissions" parent="menu_training" sequence="5" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>
+    <menuitem id="menu_student" parent="menu_admissions" action="action_student" sequence="10"/>
+    <menuitem id="menu_enrollment" parent="menu_admissions" action="action_enrollment" sequence="20"/>
+</odoo>

@@ -101,7 +101,9 @@ class Batch(models.Model):
             raise ValidationError(_("No seats are available in this batch."))
 
     def action_enrollments(self):
-        return self._related_action("enrollment", "batch_id")
+        action = self._related_action("enrollment", "batch_id")
+        action["domain"].append(("state", "in", OCCUPIED))
+        return action
 
     def write(self, vals):
         if {"capacity", "course_id"} & vals.keys():
@@ -147,6 +149,24 @@ class Enrollment(models.Model):
     fee_product_tmpl_id = fields.Many2one("product.template", readonly=True, copy=False,
                                           ondelete="restrict", groups=ADMISSIONS)
     history_ids = fields.One2many("golok.vti.history", "enrollment_id", readonly=True)
+    terms_summary = fields.Text(compute="_compute_terms_summary")
+
+    @api.depends("policy", "requirements")
+    def _compute_terms_summary(self):
+        for enrollment in self:
+            policy = enrollment.policy or {}
+            requirements = enrollment.requirements or {}
+            lines = [
+                _("Minimum attendance: %s%%", policy.get("minimum_attendance", 0)),
+                _("Fee clearance required") if policy.get("require_fee_clearance") else _("Fee clearance optional"),
+            ]
+            for key, title in (("units", _("Curriculum")), ("assessments", _("Assessments"))):
+                lines.append(title)
+                for code, name, kind, mandatory, *marks in requirements.get(key, []):
+                    rule = _("Required") if mandatory else _("Optional")
+                    cutoff = _(" · Pass %s/%s", marks[1], marks[0]) if marks else ""
+                    lines.append(f"{code} · {name} · {kind} · {rule}{cutoff}")
+            enrollment.terms_summary = "\n".join(lines)
     _unique_reference = models.Constraint("UNIQUE(company_id, name)", "Duplicate enrollment ID.")
     _one_live_course = models.UniqueIndex(
         "(student_id, course_id) WHERE state IN ('confirmed', 'in_progress')",
