@@ -173,7 +173,7 @@ class TestAttendance(SchedulingCase):
 
     def test_t97_t98_duration(self):
         session = self.begin()
-        for value in (-1, 0, 241):
+        for value in (-1, 0, 1.5, 241):
             with self.assertRaises(ValidationError):
                 session.attendance_ids.write({"status": "present", "minutes": value})
         session.attendance_ids.write({"status": "present", "minutes": 240})

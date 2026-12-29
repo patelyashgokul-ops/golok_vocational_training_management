@@ -9,14 +9,14 @@ STATUS = [("present", "Present"), ("late", "Late"), ("absent", "Absent"), ("excu
 TEACHERS = f"{PLANNERS},{MODULE}.group_instructor"
 
 
-def check_minutes(status, minutes, duration):
+def check_minutes(env, status, minutes, duration):
     if not status:
-        raise ValidationError(_("Record attendance for every participant."))
+        raise ValidationError(env._("Record attendance for every participant."))
     if status in ("absent", "excused"):
         if minutes:
-            raise ValidationError(_("Absent and excused students must have zero minutes."))
+            raise ValidationError(env._("Absent and excused students must have zero minutes."))
     elif not 0 < minutes <= duration:
-        raise ValidationError(_("Attended minutes must be positive and within the actual session duration."))
+        raise ValidationError(env._("Attended minutes must be positive and within the actual session duration."))
 
 
 class TrainingSession(models.Model):
@@ -58,7 +58,7 @@ class TrainingSession(models.Model):
             if {"actual_start", "actual_end"} & vals.keys():
                 for session in target:
                     for line in session.attendance_ids.filtered("status"):
-                        check_minutes(line.status, line.minutes, session.actual_minutes)
+                        check_minutes(self.env, line.status, line.minutes, session.actual_minutes)
             return result
 
     def action_start(self):
@@ -156,7 +156,7 @@ class Attendance(models.Model):
             if (line.enrollment_id not in line.session_id.enrollment_ids
                     or line.student_id != line.enrollment_id.student_id):
                 raise ValidationError(_("Attendance does not match the scheduled enrollment."))
-            check_minutes(line.status, line.minutes, line.actual_minutes)
+            check_minutes(self.env, line.status, line.minutes, line.actual_minutes)
 
     def _lock_entries(self):
         self.check_access("write")
@@ -173,6 +173,8 @@ class Attendance(models.Model):
     def write(self, vals):
         if set(vals) - {"status", "minutes"}:
             raise AccessError(_("Attendance identity and credited minutes are protected."))
+        if isinstance(vals.get("minutes"), float) and not vals["minutes"].is_integer():
+            raise ValidationError(_("Record attendance in whole minutes."))
         self._lock_entries()
         for line in self:
             line.session_id._teaching_record()
@@ -205,7 +207,7 @@ class Attendance(models.Model):
         self._lock_entries()
         if not (reason or "").strip() or (status, minutes) == (self.status, self.minutes):
             raise ValidationError(_("Change the attendance and provide a correction reason."))
-        check_minutes(status, minutes, self.actual_minutes)
+        check_minutes(self.env, status, minutes, self.actual_minutes)
         with self.env.cr.savepoint():
             self.env["golok.vti.attendance.audit"].sudo().with_context({}).create({
                 "line_id": self.id, "actor_id": self.env.uid, "reason": reason.strip(),
@@ -334,8 +336,7 @@ class AdditionalWizard(models.TransientModel):
         ):
             raise ValidationError(_("Select active students with a practical deficit in this batch."))
         with self.env.cr.savepoint():
-            session = self.env["golok.vti.session"].with_context({**self.env.context,
-                "default_enrollment_ids": False}).create({
+            session = self.env["golok.vti.session"].create({
                 "name": self.topic, "company_id": self.company_id.id, "batch_id": self.batch_id.id,
                 "instructor_id": self.instructor_id.id, "lab_id": self.lab_id.id, "kind": "additional",
                 "planned_start": self.planned_start, "planned_end": self.planned_end,
