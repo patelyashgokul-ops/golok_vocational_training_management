@@ -139,6 +139,7 @@ class FeeStatement(models.AbstractModel):
 
 class CertificateDocument(models.AbstractModel):
     _name = "report.golok_vocational_training_management.certificate_document"
+    _table = "golok_vti_certificate_report"
     _description = "Certificate Document"
 
     def _get_report_values(self, docids, data=None):

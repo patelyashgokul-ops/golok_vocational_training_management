@@ -11,3 +11,4 @@ from . import test_certificate
 from . import test_lifecycle
 from . import test_reports
 from . import test_dashboard
+from . import test_integrity
