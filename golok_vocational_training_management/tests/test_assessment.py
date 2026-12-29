@@ -103,14 +103,17 @@ class TestAssessment(AttendanceCase):
         self.assertEqual((self.learner.marks, self.learner.maximum, self.learner.percentage), (199, 250, 79.6))
         self.assertEqual(self.learner.result, "pass")
         report = self.learner.env["ir.actions.report"]
-        ref = self.learner.action_marksheet()["report_name"]
+        action = self.learner.action_marksheet()
+        self.assertEqual(action["report_type"], "qweb-pdf")
+        ref = action["report_name"]
         html, _ = report._render_qweb_html(ref, self.learner.ids)
         content = fromstring(html).text_content()
         for value in ("199/250", "79.6%", "Pass"):
             self.assertIn(value, content)
-        pdf, kind = report.with_context(force_report_rendering=True)._render_qweb_pdf(ref, self.learner.ids)
-        self.assertEqual(kind, "pdf")
-        self.assertTrue(pdf.startswith(b"%PDF") and len(pdf) > 1000)
+        # Exercise the direct report route's permission check too. The external
+        # PDF test runs with a live asset server outside the test transaction.
+        with self.assertRaises(AccessError):
+            self.as_role(report, "instructor")._render_qweb_html(ref, self.learner.ids)
 
     def test_t88_protection(self):
         attempt = self.attempt()
