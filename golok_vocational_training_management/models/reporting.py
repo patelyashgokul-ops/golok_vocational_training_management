@@ -101,6 +101,8 @@ class Fee(models.Model):
 
     def action_fee_summary(self):
         self.check_access("read")
+        for plan in self:
+            plan._billing_access()
         return self.env.ref(f"{MODULE}.report_fee_summary").report_action(self)
 
 
@@ -121,3 +123,25 @@ class FeeSummary(models.AbstractModel):
     def _get_report_values(self, docids, data=None):
         plans = self.env["golok.vti.fee"].browse(list(dict.fromkeys(docids)))
         return {"doc_model": plans._name, "doc_ids": plans.ids, "docs": plans, "totals": plans._currency_totals()}
+
+
+class FeeStatement(models.AbstractModel):
+    _name = "report.golok_vocational_training_management.fee_statement"
+    _description = "Enrollment Fee Statement"
+
+    def _get_report_values(self, docids, data=None):
+        plans = self.env["golok.vti.fee"].browse(docids)
+        plans.check_access("read")
+        for plan in plans:
+            plan._billing_access()
+        return {"doc_model": plans._name, "doc_ids": plans.ids, "docs": plans}
+
+
+class CertificateDocument(models.AbstractModel):
+    _name = "report.golok_vocational_training_management.certificate_document"
+    _description = "Certificate Document"
+
+    def _get_report_values(self, docids, data=None):
+        certificates = self.env["golok.vti.certificate"].browse(docids)
+        certificates.check_access("read")
+        return {"doc_model": certificates._name, "doc_ids": certificates.ids, "docs": certificates}

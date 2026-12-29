@@ -340,12 +340,13 @@ class EnrollmentHistory(models.Model):
 class TransferWizard(models.TransientModel):
     _name = "golok.vti.transfer.wizard"
     _description = "Transfer Enrollment"
+    _check_company_auto = True
 
     enrollment_id = fields.Many2one("golok.vti.enrollment", required=True, readonly=True)
     company_id = fields.Many2one(related="enrollment_id.company_id", store=True)
     course_id = fields.Many2one(related="enrollment_id.course_id")
-    source_id = fields.Many2one("golok.vti.batch", required=True, readonly=True)
-    destination_id = fields.Many2one("golok.vti.batch", required=True)
+    source_id = fields.Many2one("golok.vti.batch", required=True, readonly=True, check_company=True)
+    destination_id = fields.Many2one("golok.vti.batch", required=True, check_company=True)
     reason = fields.Text(required=True)
 
     def action_apply(self):

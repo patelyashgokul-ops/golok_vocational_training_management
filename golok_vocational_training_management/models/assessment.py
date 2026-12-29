@@ -38,6 +38,8 @@ class Batch(models.Model):
     def action_unfinished(self):
         self.ensure_one()
         self.check_access("read")
+        if not self.env.su and not self.env.user.has_groups(ROSTER_READERS):
+            raise AccessError(_("You cannot review unfinished training."))
         return {"type": "ir.actions.act_window", "name": _("Unfinished Training"),
                 "res_model": "golok.vti.enrollment", "view_mode": "list,form",
                 "domain": [("batch_id", "=", self.id), ("state", "in", OCCUPIED)]}

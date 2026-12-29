@@ -70,9 +70,11 @@ class Institute(models.Model):
 class ResultCorrection(models.TransientModel):
     _name = "golok.vti.result.correction"
     _description = "Request Result Correction"
+    _check_company_auto = True
 
     assessment_id = fields.Many2one("golok.vti.assessment", required=True, readonly=True)
-    previous_id = fields.Many2one("golok.vti.attempt", required=True, readonly=True)
+    company_id = fields.Many2one(related="assessment_id.company_id", store=True)
+    previous_id = fields.Many2one("golok.vti.attempt", required=True, readonly=True, check_company=True)
     reason = fields.Text(required=True)
 
     def action_apply(self):

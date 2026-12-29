@@ -262,6 +262,7 @@ class CancelCertificate(models.TransientModel):
     _description = "Cancel Certificate"
 
     certificate_id = fields.Many2one("golok.vti.certificate", required=True, readonly=True)
+    company_id = fields.Many2one(related="certificate_id.company_id", store=True)
     reason = fields.Text(required=True)
 
     def action_apply(self):
