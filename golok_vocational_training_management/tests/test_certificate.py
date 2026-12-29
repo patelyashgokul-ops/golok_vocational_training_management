@@ -105,11 +105,15 @@ class TestCertificate(TransactionCase):
         self.j.assess(self.e)
         payment = self.j.pay()
         self.assertTrue(self.review.eligible)
+        scope = [("id", "=", self.review.id)]
+        self.assertEqual(self.review.search(scope + [("eligible", "=", True)]), self.review)
         payment.sudo().action_draft()
         payment.sudo().action_cancel()
         with self.assertRaisesRegex(ValidationError, "Fee clearance"):
             self.review.action_issue_certificate()
         self.assertFalse(self.review.eligible)
+        self.assertEqual(self.review.search(scope + [("eligible", "=", False)]), self.review)
+        self.assertFalse(self.review.search(scope + [("eligible", "=", True)]))
 
     def test_theory_and_attendance_policy(self):
         self.finish()

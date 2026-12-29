@@ -147,6 +147,21 @@
             </list>
         </field>
     </record>
+    <record id="view_report_eligibility_search" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.eligibility.search</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="course_title"/>
+                <filter name="eligible" string="Eligible to Issue" domain="[('eligible','=',True)]"/>
+                <filter name="blocked" string="Blocked" domain="[('eligible','=',False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_eligibility" model="ir.actions.act_window">
+        <field name="search_view_id" ref="view_report_eligibility_search"/>
+    </record>
     <record id="view_report_certificate_search" model="ir.ui.view">
         <field name="name">golok.vti.certificate.report.search</field><field name="model">golok.vti.certificate</field>
         <field name="arch" type="xml">
