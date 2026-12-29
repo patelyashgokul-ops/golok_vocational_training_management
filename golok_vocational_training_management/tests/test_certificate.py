@@ -135,7 +135,12 @@ class TestCertificate(TransactionCase):
 
     def test_t50_t95_t167_issue(self):
         self.ready()
+        dashboard = self.review.env["golok.vti.dashboard"]
+        def indicators():
+            return {c["key"]: c["value"] for c in dashboard.overview()["cards"]}
+        self.assertEqual(indicators(), {"eligible": 1, "issued": 0})
         cert = self.issue(self.review)
+        self.assertEqual(indicators(), {"eligible": 0, "issued": 1})
         self.assertEqual(cert.issuer_id.id, self.j.users["certificate"].id)
         self.assertTrue(cert.name.startswith(f"{self.e.company_id.id}-VTI-"))
         self.assertEqual((cert.theory_minutes, cert.practical_minutes, cert.percentage), (1200, 2400, 79.6))

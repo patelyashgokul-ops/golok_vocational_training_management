@@ -42,6 +42,28 @@ class TestConfiguration(TransactionCase):
     def model(self, suffix, role="manager"):
         return self.env[f"golok.vti.{suffix}"].with_user(self.users[role])
 
+    def test_t149_t171_t176_role_overviews(self):
+        expected = {
+            "manager": "eligible", "admin": "issued", "admission": "students",
+            "coordinator": "sessions", "viewer": "labs", "instructor": "live",
+            "lab": "labs", "exam": "review", "certificate": "issued",
+        }
+        for role in ROLES:
+            dashboard = self.model("dashboard", role)
+            data = dashboard.overview()
+            values = {c["key"]: c["value"] for c in data["cards"]}
+            if role == "accountant":
+                self.assertFalse(values)  # No native billing grant.
+            else:
+                self.assertIn(expected[role], values)
+            self.assertFalse(any(values.values()))
+            self.assertFalse({"plans", "paid", "due", "residual", "balances"} & values.keys())
+            for key in ("plans", "paid_1", "due_1"):
+                with self.assertRaises(AccessError):
+                    dashboard.overview(key=key)
+        with self.assertRaises(AccessError):
+            self.model("dashboard", "unassigned").overview()
+
     def test_t01_institute(self):
         self.assertEqual(self.main.company_id, self.a)
         self.assertEqual(self.other.company_id, self.b)
