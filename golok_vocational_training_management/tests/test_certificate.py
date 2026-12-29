@@ -4,7 +4,8 @@ from psycopg2.errors import UniqueViolation
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase
-from odoo.tools import mute_logger
+from odoo.tools import file_open, mute_logger
+from odoo.tools.binary import BinaryBytes
 
 from ..models.billing import Fee
 from .billing_fixture import MODULE, register
@@ -155,7 +156,11 @@ class TestCertificate(TransactionCase):
 
     def test_t51_t123_t131_snapshot(self):
         self.ready()
+        with file_open("base/static/img/logo_sample.png", "rb") as stream:
+            self.j.batch.institute_id.write({"certificate_logo": BinaryBytes(stream.read(), filename="test.png")})
         cert = self.issue(self.review)
+        self.assertTrue(cert._has_logo())
+        logo = cert.logo.content
         identity = (cert.name, cert.issued_on)
         report = cert.env["ir.actions.report"]
         ref = cert.action_print()["report_name"]
@@ -171,8 +176,10 @@ class TestCertificate(TransactionCase):
         self.e.student_id.partner_id.write({"name": "Changed learner"})
         self.e.course_id.write({"name": "Changed training"})
         self.e.course_id.trade_id.write({"name": "Changed trade"})
-        self.j.batch.institute_id.write({"name": "Changed institute", "certificate_signatory": "Changed principal"})
+        self.j.batch.institute_id.write({"name": "Changed institute", "certificate_signatory": "Changed principal",
+                                         "certificate_logo": False})
         self.env.invalidate_all()
+        self.assertEqual(cert.logo.content, logo)
         self.assertEqual(render(), original)
         self.assertEqual(identity, (cert.name, cert.issued_on))
 

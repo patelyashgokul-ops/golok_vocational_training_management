@@ -117,7 +117,9 @@ class Enrollment(models.Model):
             "issuer_id": self.env.uid, "issuer_name": self.env.user.name, "issued_on": fields.Date.today(),
             "signatory": institute.certificate_signatory or self.env.user.name,
             "signatory_title": institute.certificate_title or _("Authorized Signatory"),
-            "logo": institute.certificate_logo or self.company_id.logo,
+            "logo": institute.certificate_logo or (
+                self.company_id.logo if not self.company_id.uses_default_logo else False
+            ),
         })
 
 
@@ -168,6 +170,10 @@ class Certificate(models.Model):
     @api.ondelete(at_uninstall=False)
     def _protect_issued(self):
         raise AccessError(_("Issued certificates cannot be deleted."))
+
+    def _has_logo(self):
+        # Older snapshots can contain Odoo's stock company placeholder.
+        return self.logo and self.logo.content != self.env["res.company"]._get_logo().content
 
     def action_print(self):
         self.ensure_one()

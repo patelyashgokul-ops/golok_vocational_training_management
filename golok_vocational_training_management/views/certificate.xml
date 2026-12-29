@@ -83,24 +83,24 @@
         <html><head><meta charset="utf-8"/></head><body><main>
             <div t-foreach="docs" t-as="o" class="article" data-oe-model="golok.vti.certificate" t-att-data-oe-id="o.id">
                 <div class="page" style="text-align:center;color:#123248;border:7px solid #123248;padding:7px;font-family:Arial,sans-serif">
-                    <div style="border:2px solid #bc9350;padding:30px 46px">
-                        <img t-if="o.logo" t-att-src="image_data_uri(o.logo)" style="max-height:60px;max-width:200px" alt="Institute"/>
-                        <div style="font-size:22px;font-weight:bold;margin-top:8px" t-out="o.institute_name"/>
-                        <div style="letter-spacing:4px;color:#886020;margin:26px 0 18px;font-size:20px">CERTIFICATE OF COMPLETION</div>
-                        <div style="font:italic 20px Georgia,serif">This certifies that</div>
-                        <div style="font:42px Georgia,serif;color:#00665f;margin:10px 0" t-out="o.student_name"/>
-                        <div style="font-size:17px">has successfully completed the following vocational training</div>
-                        <div style="font:bold 28px Georgia,serif;margin:14px 0" t-out="o.course_name"/>
-                        <div style="font-size:17px"><span t-out="o.trade_name"/> · <span t-out="o.training_start"/> to <span t-out="o.training_end"/></div>
-                        <div style="margin:22px 0;background:#edf4f4;padding:14px;font-size:17px">
+                    <div style="border:2px solid #bc9350;padding:54px 48px">
+                        <img t-if="o._has_logo()" t-att-src="image_data_uri(o.logo)" style="max-height:60px;max-width:200px" alt="Institute"/>
+                        <div style="font-size:29px;font-weight:bold;margin-top:8px" t-out="o.institute_name"/>
+                        <div style="letter-spacing:4px;color:#886020;margin:38px 0 27px;font-size:26px">CERTIFICATE OF COMPLETION</div>
+                        <div style="font:italic 25px Georgia,serif">This certifies that</div>
+                        <div style="font:54px Georgia,serif;color:#00665f;margin:16px 0" t-out="o.student_name"/>
+                        <div style="font-size:21px">has successfully completed the following vocational training</div>
+                        <div style="font:bold 34px Georgia,serif;margin:20px 0" t-out="o.course_name"/>
+                        <div style="font-size:21px"><span t-out="o.trade_name"/> · <span t-out="o.training_start"/> to <span t-out="o.training_end"/></div>
+                        <div style="margin:33px 0;background:#edf4f4;padding:14px;font-size:21px">
                             Practical <strong t-out="'%g h' % (o.practical_minutes / 60)"/> ·
                             Theory <strong t-out="'%g h' % (o.theory_minutes / 60)"/> ·
                             <strong t-field="o.result"/> · <span t-out="'%g/%g' % (o.marks, o.maximum)"/> (<span t-out="'%.1f' % o.percentage"/>%)
                         </div>
-                        <table style="width:100%;font-size:15px;margin-top:33px">
-                            <tr><td style="text-align:left">Certificate <strong t-out="o.name"/><br/>
+                        <table style="width:100%;font-size:18px;margin-top:48px;border-style:hidden">
+                            <tr><td style="text-align:left;border:0">Certificate <strong t-out="o.name"/><br/>
                                 Issued <span t-out="o.issued_on"/><br/>Enrollment <span t-out="o.reference"/></td>
-                                <td style="text-align:right"><strong style="border-top:1px solid #bc9350;padding-top:7px" t-out="o.signatory"/>
+                                <td style="text-align:right;border:0"><strong style="border-top:1px solid #bc9350;padding-top:7px" t-out="o.signatory"/>
                                 <br/><span t-out="o.signatory_title"/></td></tr>
                         </table>
                     </div>
