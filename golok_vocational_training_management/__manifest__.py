@@ -25,8 +25,14 @@
         "views/certificate.xml",
         "views/audit.xml",
         "views/reporting.xml",
+        "views/dashboard.xml",
         "data/reminders.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "golok_vocational_training_management/static/src/dashboard/*",
+        ],
+    },
     "application": True,
     "installable": True,
 }

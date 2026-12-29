@@ -9,3 +9,4 @@ from . import billing
 from . import certificate
 from . import audit
 from . import reporting
+from . import dashboard

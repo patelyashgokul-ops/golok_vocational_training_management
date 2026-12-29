@@ -17,10 +17,51 @@
             </list>
         </field>
     </record>
+    <record id="view_attendance_mobile" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.kanban</field>
+        <field name="model">golok.vti.attendance</field>
+        <field name="arch" type="xml">
+            <kanban create="0" delete="0" records_draggable="0">
+                <templates>
+                    <t t-name="card">
+                        <strong class="fs-5"><field name="student_name"/></strong>
+                        <field name="student_code"/>
+                        <field name="session_id"/>
+                        <div class="d-flex gap-2 flex-wrap align-items-center">
+                            <field name="state" widget="badge"/>
+                            <field name="status" widget="badge"/>
+                            <span><field name="minutes"/> / <field name="actual_minutes"/> min</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_attendance_form" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.form</field>
+        <field name="model">golok.vti.attendance</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" duplicate="0">
+                <sheet>
+                    <h2><field name="student_name"/></h2>
+                    <group>
+                        <field name="student_code"/>
+                        <field name="session_id" options="{'no_open': True}"/>
+                        <field name="state"/>
+                        <field name="actual_minutes"/>
+                        <field name="status" widget="radio" readonly="state != 'in_progress'"/>
+                        <field name="minutes" readonly="state != 'in_progress'"/>
+                        <field name="credited_minutes" invisible="state != 'completed'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
     <record id="action_attendance" model="ir.actions.act_window">
         <field name="name">Attendance</field>
         <field name="res_model">golok.vti.attendance</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="mobile_view_mode">kanban</field>
     </record>
     <record id="view_session_attendance" model="ir.ui.view">
         <field name="name">golok.vti.session.attendance</field>
