@@ -88,7 +88,13 @@ class Enrollment(models.Model):
         self.env["golok.vti.audit"]._record(self, event, before, after, reason)
 
     def _sync_reminders(self):
-        for record in self.sudo():
+        records = self.sudo()
+        owners = {}
+        reminders = {}
+        for key in ("hours", "results", "review"):
+            for activity in records.activity_search([f"{MODULE}.activity_{key}"]):
+                reminders[(key, activity.res_id)] = activity
+        for record in records:
             live = record.state in ("confirmed", "in_progress", "completed")
             issued = record.certificate_ids.filtered(lambda c: c.state == "issued")
             review = issued and record._certificate_checks(ignore_issued=True)[1]
@@ -99,19 +105,23 @@ class Enrollment(models.Model):
                 "review": (review, _("Review issued certificate after eligibility change")),
             }
             for key, (needed, summary) in pending.items():
-                xmlid = f"{MODULE}.activity_{key}"
-                existing = record.activity_search([xmlid])
+                existing = reminders.get((key, record.id))
                 if not needed:
-                    existing.unlink()
+                    if existing:
+                        existing.unlink()
                     continue
                 role = "certificate" if key == "review" else "coordinator"
-                for group in (role, "manager", "admin"):
-                    users = self.env.ref(f"{MODULE}.group_{group}").sudo().all_user_ids
-                    owner = users.filtered(lambda u: u.active and record.company_id in u.company_ids).sorted("id")[:1]
-                    if owner:
-                        break
+                assignment = (role, record.company_id.id)
+                if assignment not in owners:
+                    for group in (role, "manager", "admin"):
+                        users = self.env.ref(f"{MODULE}.group_{group}").sudo().all_user_ids
+                        owner = users.filtered(lambda u: u.active and record.company_id in u.company_ids).sorted("id")[:1]
+                        if owner:
+                            break
+                    owners[assignment] = owner
+                owner = owners[assignment]
                 if owner and not existing:
-                    record.activity_schedule(xmlid, summary=summary, user_id=owner.id)
+                    record.activity_schedule(f"{MODULE}.activity_{key}", summary=summary, user_id=owner.id)
                 elif owner and existing and existing.user_id != owner:
                     existing.write({"user_id": owner.id})
 
