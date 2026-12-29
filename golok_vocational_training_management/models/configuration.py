@@ -34,8 +34,10 @@ class Configuration(models.AbstractModel):
         prepared = []
         for values in vals_list:
             vals = {**defaults, **values}
+            if not vals.get("company_id"):
+                raise ValidationError(_("Select a company."))
+            company = self.env["res.company"].browse(vals["company_id"])
             if vals.get("code") == "/":
-                company = self.env["res.company"].browse(vals["company_id"])
                 number = self.env["ir.sequence"].with_company(company).next_by_code(self._name)
                 if not number:
                     raise ValidationError(_("Missing configuration sequence."))
@@ -96,6 +98,23 @@ class InstituteUnit(models.AbstractModel):
         "golok.vti.institute", required=True, check_company=True, ondelete="restrict",
         default=_default_institute,
     )
+
+    @api.onchange("company_id")
+    def _onchange_company(self):
+        if self.company_id and self.company_id != self.institute_id.company_id:
+            self.institute_id = self.with_company(self.company_id)._default_institute()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self.check_access("create")
+        prepared = []
+        for values in vals_list:
+            company_id = values.get("company_id", self.env.context.get("default_company_id"))
+            if company_id and "institute_id" not in values and "default_institute_id" not in self.env.context:
+                institute = self.with_company(company_id)._default_institute()
+                values = dict(values, institute_id=institute.id)
+            prepared.append(values)
+        return super().create(prepared)
 
 
 class AcademicYear(models.Model):

@@ -11,8 +11,7 @@
     "depends": ["base", "web", "mail", "account"],
     "data": [
         "security/groups.xml",
-        "security/ir.model.access.csv",
-        "security/rules.xml",
+        "security/ir.access.csv",
         "data/sequences.xml",
         "views/configuration.xml",
     ],

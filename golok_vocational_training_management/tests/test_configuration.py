@@ -150,6 +150,18 @@ class TestConfiguration(TransactionCase):
         category = self.model("category", "admin").with_context(allowed_company_ids=[self.a.id, self.b.id])
         with self.assertRaises(UserError):
             category.create({"name": "Mismatch", "department_id": other_dept.id})
+        other_cat = category.create({"name": "B", "company_id": self.b.id, "department_id": other_dept.id})
+        dates = {"name": "B", "date_start": "2027-01-01", "date_end": "2027-12-31"}
+        other_year = self.model("year", "admin").with_company(self.b).create(dates)
+        other_period = self.model("period", "admin").with_company(self.b).create(
+            dict(dates, year_id=other_year.id)
+        )
+        for record in (other_dept, other_cat, other_year, other_period):
+            self.assertEqual(record.institute_id, self.other)
+            restricted = self.env[record._name].with_user(self.users["manager"])
+            self.assertFalse(restricted.search([("id", "=", record.id)]))
+            with self.assertRaises(AccessError):
+                restricted.browse(record.id).read(["name"])
 
     def test_t69_concurrent_numbers(self):
         # Use independent connections. Only read committed sequence definitions.
