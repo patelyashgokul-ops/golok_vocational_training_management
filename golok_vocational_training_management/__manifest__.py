@@ -8,12 +8,13 @@
     "license": "Other proprietary",  # Internal baseline pending owner approval.
     "price": 149.0,
     "currency": "USD",
-    "depends": ["base", "web", "mail", "account"],
+    "depends": ["base", "web", "mail", "account", "product"],
     "data": [
         "security/groups.xml",
         "security/ir.access.csv",
         "data/sequences.xml",
         "views/configuration.xml",
+        "views/academics.xml",
     ],
     "application": True,
     "installable": True,

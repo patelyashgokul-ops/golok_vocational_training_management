@@ -34,4 +34,32 @@
         <field name="padding">5</field>
         <field name="company_id" eval="False"/>
     </record>
+    <record id="sequence_trade" model="ir.sequence">
+        <field name="name">Vocational Training / Trades</field>
+        <field name="code">golok.vti.trade</field>
+        <field name="prefix">TR-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_course" model="ir.sequence">
+        <field name="name">Vocational Training / Courses</field>
+        <field name="code">golok.vti.course</field>
+        <field name="prefix">CRS-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_curriculum" model="ir.sequence">
+        <field name="name">Vocational Training / Curriculum Units</field>
+        <field name="code">golok.vti.curriculum</field>
+        <field name="prefix">UNIT-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_requirement" model="ir.sequence">
+        <field name="name">Vocational Training / Assessment Requirements</field>
+        <field name="code">golok.vti.requirement</field>
+        <field name="prefix">REQ-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
 </odoo>

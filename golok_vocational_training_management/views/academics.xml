@@ -1,0 +1,371 @@
+<odoo>
+    <menuitem id="menu_academics" name="Academics" parent="menu_training" sequence="10"/>
+    <record id="view_trade_list" model="ir.ui.view">
+        <field name="name">golok.vti.trade.list</field>
+        <field name="model">golok.vti.trade</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="institute_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_trade_form" model="ir.ui.view">
+        <field name="name">golok.vti.trade.form</field>
+        <field name="model">golok.vti.trade</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="institute_id" domain="[('company_id', '=', company_id), ('active', '=', True)]" options="{'no_quick_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <field name="course_ids" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_trade_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.trade.kanban</field>
+        <field name="model">golok.vti.trade</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="institute_id"/></div>
+                        <field name="description" class="text-truncate"/>
+                        <field name="company_id" class="text-muted" groups="base.group_multi_company"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_trade_search" model="ir.ui.view">
+        <field name="name">golok.vti.trade.search</field>
+        <field name="model">golok.vti.trade</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="institute_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_parent" string="Institute" context="{'group_by': 'institute_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_trade" model="ir.actions.act_window">
+        <field name="name">Trades</field>
+        <field name="res_model">golok.vti.trade</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_trade_search"/>
+    </record>
+    <menuitem id="menu_trade" parent="menu_academics" action="action_trade" sequence="10"/>
+    <record id="view_course_list" model="ir.ui.view">
+        <field name="name">golok.vti.course.list</field>
+        <field name="model">golok.vti.course</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="trade_id"/>
+                <field name="theory_minutes"/>
+                <field name="practical_minutes"/>
+                <field name="duration_hours" widget="float_time"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_course_form" model="ir.ui.view">
+        <field name="name">golok.vti.course.form</field>
+        <field name="model">golok.vti.course</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="institute_id" domain="[('company_id', '=', company_id), ('active', '=', True)]" options="{'no_quick_create': True}"/>
+                            <field name="trade_id" domain="[('company_id', '=', company_id), ('active', '=', True)]" options="{'no_quick_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="qualification"/>
+                            <field name="theory_minutes"/>
+                            <field name="practical_minutes"/>
+                            <field name="duration_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <group string="Fee" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="fee"/>
+                        <field name="fee_product_tmpl_id" options="{'no_create': True}"/>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                    <notebook>
+                        <page name="curriculum" string="Curriculum">
+                            <field name="curriculum_ids" context="{'default_company_id': company_id}" readonly="not active">
+                                <list editable="bottom" delete="0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="kind"/>
+                                    <field name="mandatory"/>
+                                    <field name="description" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="requirement" string="Assessment Requirements">
+                            <field name="requirement_ids" context="{'default_company_id': company_id}" readonly="not active">
+                                <list editable="bottom" delete="0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="kind"/>
+                                    <field name="mandatory"/>
+                                    <field name="max_marks"/>
+                                    <field name="pass_marks"/>
+                                    <field name="description" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_course_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.course.kanban</field>
+        <field name="model">golok.vti.course</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="trade_id"/></div>
+                        <div class="mt-2">Theory · <field name="theory_minutes"/> min</div>
+                        <div>Practical · <field name="practical_minutes"/> min</div>
+                        <field name="company_id" class="text-muted" groups="base.group_multi_company"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_course_search" model="ir.ui.view">
+        <field name="name">golok.vti.course.search</field>
+        <field name="model">golok.vti.course</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="trade_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_parent" string="Trade" context="{'group_by': 'trade_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_course" model="ir.actions.act_window">
+        <field name="name">Courses</field>
+        <field name="res_model">golok.vti.course</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_course_search"/>
+    </record>
+    <menuitem id="menu_course" parent="menu_academics" action="action_course" sequence="20"/>
+    <record id="view_curriculum_list" model="ir.ui.view">
+        <field name="name">golok.vti.curriculum.list</field>
+        <field name="model">golok.vti.curriculum</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="kind"/>
+                <field name="mandatory"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_curriculum_form" model="ir.ui.view">
+        <field name="name">golok.vti.curriculum.form</field>
+        <field name="model">golok.vti.curriculum</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="course_id" domain="[('company_id', '=', company_id), ('active', '=', True)]" options="{'no_quick_create': True}" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="kind"/>
+                            <field name="mandatory"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_curriculum_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.curriculum.kanban</field>
+        <field name="model">golok.vti.curriculum</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="course_id"/></div>
+                        <div class="mt-2"><field name="kind"/> <span class="badge text-bg-info" invisible="not mandatory">Mandatory</span></div>
+                        <field name="company_id" class="text-muted" groups="base.group_multi_company"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_curriculum_search" model="ir.ui.view">
+        <field name="name">golok.vti.curriculum.search</field>
+        <field name="model">golok.vti.curriculum</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="course_id"/>
+                <filter name="mandatory" string="Mandatory" domain="[('mandatory', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_parent" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="by_type" string="Type" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_curriculum" model="ir.actions.act_window">
+        <field name="name">Curriculum Units</field>
+        <field name="res_model">golok.vti.curriculum</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_curriculum_search"/>
+    </record>
+    <menuitem id="menu_curriculum" parent="menu_academics" action="action_curriculum" sequence="30"/>
+    <record id="view_requirement_list" model="ir.ui.view">
+        <field name="name">golok.vti.requirement.list</field>
+        <field name="model">golok.vti.requirement</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="kind"/>
+                <field name="mandatory"/>
+                <field name="max_marks"/>
+                <field name="pass_marks"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_requirement_form" model="ir.ui.view">
+        <field name="name">golok.vti.requirement.form</field>
+        <field name="model">golok.vti.requirement</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="course_id" domain="[('company_id', '=', company_id), ('active', '=', True)]" options="{'no_quick_create': True}" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="kind"/>
+                            <field name="mandatory"/>
+                            <field name="max_marks"/>
+                            <field name="pass_marks"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_requirement_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.requirement.kanban</field>
+        <field name="model">golok.vti.requirement</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="course_id"/></div>
+                        <div class="mt-2"><field name="kind"/> <span class="badge text-bg-info" invisible="not mandatory">Mandatory</span></div>
+                        <div>Pass mark · <field name="pass_marks"/> / <field name="max_marks"/></div>
+                        <field name="company_id" class="text-muted" groups="base.group_multi_company"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_requirement_search" model="ir.ui.view">
+        <field name="name">golok.vti.requirement.search</field>
+        <field name="model">golok.vti.requirement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="course_id"/>
+                <filter name="mandatory" string="Mandatory" domain="[('mandatory', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_parent" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="by_type" string="Type" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_requirement" model="ir.actions.act_window">
+        <field name="name">Assessment Requirements</field>
+        <field name="res_model">golok.vti.requirement</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_requirement_search"/>
+    </record>
+    <menuitem id="menu_requirement" parent="menu_academics" action="action_requirement" sequence="40"/>
+</odoo>
