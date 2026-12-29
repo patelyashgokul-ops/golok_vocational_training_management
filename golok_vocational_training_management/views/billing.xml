@@ -96,16 +96,16 @@
                         <p>Invoice <span t-field="o.invoice_id"/> <span t-field="o.invoice_state"/></p>
                         <table class="table table-sm">
                             <thead><tr><th>Agreed components</th><th>Installments</th></tr></thead>
-                            <tbody><tr><td t-field="o.breakdown"/><td t-field="o.schedule"/></tr></tbody>
+                            <tbody><tr><td><span t-field="o.breakdown"/></td><td><span t-field="o.schedule"/></td></tr></tbody>
                         </table>
                         <table class="table table-sm">
-                            <tr><td>Agreed fee</td><td t-field="o.agreed"/></tr>
-                            <tr><td>Unbilled</td><td t-field="o.unbilled"/></tr>
-                            <tr><td>Payments applied</td><td t-field="o.paid"/></tr>
-                            <tr><td>Credits applied</td><td t-field="o.credited"/></tr>
-                            <tr><td>Total reconciled</td><td t-field="o.reconciled"/></tr>
-                            <tr><td>Posted residual</td><td t-field="o.residual"/></tr>
-                            <tr class="fw-bold"><td>Total due</td><td t-field="o.due"/></tr>
+                            <tr><td>Agreed fee</td><td><span t-field="o.agreed"/></td></tr>
+                            <tr><td>Unbilled</td><td><span t-field="o.unbilled"/></td></tr>
+                            <tr><td>Payments applied</td><td><span t-field="o.paid"/></td></tr>
+                            <tr><td>Credits applied</td><td><span t-field="o.credited"/></td></tr>
+                            <tr><td>Total reconciled</td><td><span t-field="o.reconciled"/></td></tr>
+                            <tr><td>Posted residual</td><td><span t-field="o.residual"/></td></tr>
+                            <tr class="fw-bold"><td>Total due</td><td><span t-field="o.due"/></td></tr>
                         </table>
                         <p t-foreach="o.refund_ids" t-as="credit">
                             Credit note <span t-field="credit.name"/> · <span t-field="credit.state"/> · <span t-field="credit.amount_total"/>

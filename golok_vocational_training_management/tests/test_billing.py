@@ -91,6 +91,13 @@ class TestBilling(TransactionCase):
             self.plan.write({"discount": -1})
         self.assertEqual(self.invoice().amount_total, 15500)
 
+    def test_discount_invoice(self):
+        self.plan.write({"discount": 1000})
+        inv = self.invoice()
+        self.assertEqual(inv.amount_total, 14000)
+        self.assertEqual(self.plan.residual, 14000)
+        self.assertEqual(sorted(self.plan._receivables().mapped("amount_currency")), [4000, 5000, 5000])
+
     def test_t118_reversal(self):
         self.invoice()
         payment = register(self.plan, self.bank, 10000)
@@ -121,6 +128,9 @@ class TestBilling(TransactionCase):
             self.plan.sudo().write({"payment_term_id": term.id})
         inv = self.invoice(False)
         self.assertEqual(inv.company_id, self.company)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            inv.sudo().write({"company_id": other.id})
+            self.plan.sudo()._verify_invoice()
         with self.assertRaises(AccessError):
             self.plan.write({"company_id": other.id})
 
