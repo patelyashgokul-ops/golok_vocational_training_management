@@ -19,6 +19,7 @@
         "views/admissions.xml",
         "views/scheduling.xml",
         "views/attendance.xml",
+        "views/assessment.xml",
     ],
     "application": True,
     "installable": True,

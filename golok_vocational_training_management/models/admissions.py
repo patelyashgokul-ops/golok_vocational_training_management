@@ -8,7 +8,7 @@ ADMISSIONS = f"{MANAGERS},{MODULE}.group_admission"
 OCCUPIED = ("confirmed", "in_progress")
 STATES = [
     ("draft", "Draft"), ("confirmed", "Confirmed"),
-    ("in_progress", "In Progress"), ("cancelled", "Cancelled"),
+    ("in_progress", "In Progress"), ("completed", "Training Completed"), ("cancelled", "Cancelled"),
 ]
 
 
@@ -90,6 +90,8 @@ class Batch(models.Model):
     def _reserve_place(self):
         self.ensure_one()
         self._lock_resources()
+        if self.completed_at:
+            raise ValidationError(_("This batch is closed to new admissions and transfers."))
         # Count all consumers after locking, without exposing student details.
         occupied = self.env["golok.vti.enrollment"].sudo().search_count([
             ("batch_id", "=", self.id), ("state", "in", OCCUPIED),
@@ -273,6 +275,21 @@ class Enrollment(models.Model):
         self._record_event("started", destination=self.batch_id)
         return True
 
+    def action_complete_training(self):
+        self.ensure_one()
+        self.check_access("read")
+        if not self.env.su and not self.env.user.has_groups(f"{MANAGERS},{MODULE}.group_coordinator"):
+            raise AccessError(_("Only training coordinators and managers may confirm completion."))
+        enrollment = self.sudo()
+        enrollment.lock_for_update()
+        if enrollment.state != "in_progress":
+            raise ValidationError(_("Start training before confirming completion."))
+        enrollment._check_required_minutes()
+        enrollment.batch_id._lock_resources()
+        super(Enrollment, enrollment).write({"state": "completed"})
+        self._record_event("completed", destination=self.batch_id)
+        return True
+
     def action_cancel(self):
         self._guard(("draft", *OCCUPIED))
         self.batch_id._lock_resources()
@@ -309,7 +326,7 @@ class EnrollmentHistory(models.Model):
     company_id = fields.Many2one(related="enrollment_id.company_id", store=True, index=True)
     event = fields.Selection([
         ("created", "Created"), ("confirmed", "Confirmed"), ("started", "Started"),
-        ("transferred", "Transferred"), ("cancelled", "Cancelled"),
+        ("transferred", "Transferred"), ("completed", "Training Completed"), ("cancelled", "Cancelled"),
     ], required=True)
     source_id = fields.Many2one("golok.vti.batch", ondelete="restrict")
     destination_id = fields.Many2one("golok.vti.batch", ondelete="restrict")

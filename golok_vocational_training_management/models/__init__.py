@@ -4,3 +4,4 @@ from . import resources
 from . import admissions
 from . import scheduling
 from . import attendance
+from . import assessment

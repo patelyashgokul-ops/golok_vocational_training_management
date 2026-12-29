@@ -216,6 +216,8 @@ class Attendance(models.Model):
             })
             super().write({"status": status, "minutes": minutes})
             self._validate_lines()
+            if self.enrollment_id.state == "completed":
+                self.enrollment_id._check_required_minutes()
 
 
 class AttendanceAudit(models.Model):

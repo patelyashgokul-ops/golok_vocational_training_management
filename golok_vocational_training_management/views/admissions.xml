@@ -85,8 +85,8 @@
                     <button name="action_confirm" type="object" string="Confirm Admission" class="btn-primary" invisible="state != 'draft'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
                     <button name="action_start" type="object" string="Start Training" class="btn-primary" invisible="state != 'confirmed'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
                     <button name="action_transfer" type="object" string="Transfer Batch" invisible="state not in ('confirmed', 'in_progress')" groups="golok_vocational_training_management.group_admin"/>
-                    <button name="action_cancel" type="object" string="Cancel Enrollment" confirm="Cancel this enrollment and release its seat?" invisible="state == 'cancelled'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress"/>
+                    <button name="action_cancel" type="object" string="Cancel Enrollment" confirm="Cancel this enrollment and release its seat?" invisible="state in ('cancelled','completed')" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress,completed"/>
                 </header>
                 <sheet>
                     <h1 invisible="not id"><field name="name"/></h1>
