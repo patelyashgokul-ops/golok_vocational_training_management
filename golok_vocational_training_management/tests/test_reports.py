@@ -44,6 +44,11 @@ class TestReports(AttendanceCase):
         self.assertEqual((self.one.practical_done, self.one.practical_remaining), (360, 2040))
 
     def test_t66_t152_t175_drilldown(self):
+        for role, expected in (("admin", self.teacher | self.second), ("instructor", self.teacher)):
+            batch = self.as_role(self.batch, role)
+            action = batch.action_instructors()
+            self.assertEqual(batch.env[action["res_model"]].search(action["domain"]), expected)
+            self.assertEqual(batch.instructor_count, len(expected))
         for role, resource in (("instructor", self.teacher), ("lab", self.lab), ("viewer", self.lab)):
             self.assertEqual(self.as_role(resource, role).delivered_count, 0)
         lesson = self.finish(0)

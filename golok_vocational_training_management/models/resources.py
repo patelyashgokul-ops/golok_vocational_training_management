@@ -228,10 +228,13 @@ class Batch(models.Model):
     def _compute_can_manage(self):
         self.can_manage = self.env.su or self.env.user.has_groups(MANAGERS)
 
-    @api.depends("instructor_ids")
+    @api.depends("instructor_ids.active")
+    @api.depends_context("uid", "company", "active_test")
     def _compute_instructor_count(self):
+        instructors = self.env["golok.vti.instructor"]
+        visible = instructors.search([("batch_ids", "in", self.ids)]) if instructors.has_access("read") else instructors
         for batch in self:
-            batch.instructor_count = len(batch.instructor_ids)
+            batch.instructor_count = len(batch.instructor_ids & visible)
 
     def action_instructors(self):
         return self._related_action("instructor", "batch_ids")
