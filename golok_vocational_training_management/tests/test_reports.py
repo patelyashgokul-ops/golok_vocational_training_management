@@ -11,9 +11,9 @@ from .test_attendance import AttendanceCase, MODULE
 class TestReports(AttendanceCase):
     def source(self, name, role="coordinator"):
         user = self.users[role]
-        action = self.env.ref(f"{MODULE}.action_{name}").with_user(user)
-        model = self.as_role(self.env[action.res_model], role)
-        return model, safe_eval(action.domain or "[]")
+        action = self.env["ir.actions.actions"].with_user(user)._for_xml_id(f"{MODULE}.action_{name}")
+        model = self.as_role(self.env[action["res_model"]], role)
+        return model, safe_eval(action["domain"] or "[]")
 
     def test_t56_student_trade_batch(self):
         model, domain = self.source("academic_report")
