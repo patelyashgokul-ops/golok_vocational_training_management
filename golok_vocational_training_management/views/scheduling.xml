@@ -1,0 +1,121 @@
+<odoo>
+    <record id="view_session_calendar" model="ir.ui.view">
+        <field name="name">golok.vti.session.calendar</field>
+        <field name="model">golok.vti.session</field>
+        <field name="arch" type="xml">
+            <calendar string="Training Calendar" date_start="planned_start" date_stop="planned_end"
+                      mode="week" color="instructor_id" quick_create="false" event_open_popup="true">
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="instructor_id"/>
+                <field name="batch_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/>
+                <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <field name="participant_count"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_session_list" model="ir.ui.view">
+        <field name="name">golok.vti.session.list</field>
+        <field name="model">golok.vti.session</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <field name="planned_start"/>
+                <field name="planned_end"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="batch_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/>
+                <field name="instructor_id"/>
+                <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <field name="participant_count"/>
+                <field name="actual_start" optional="hide"/>
+                <field name="actual_end" optional="hide"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_session_form" model="ir.ui.view">
+        <field name="name">golok.vti.session.form</field>
+        <field name="model">golok.vti.session</field>
+        <field name="arch" type="xml">
+            <form duplicate="0">
+                <header>
+                    <button name="action_schedule" type="object" string="Schedule" class="btn-primary" invisible="state != 'draft'" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator"/>
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'scheduled'" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator"/>
+                    <button name="action_complete" type="object" string="Complete" class="btn-primary" invisible="state != 'in_progress'" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator"/>
+                    <button name="action_cancel" type="object" string="Cancel Session" confirm="Release this reservation?" invisible="state in ('completed','cancelled')" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Training topic" readonly="state not in ('draft','scheduled')"/></h1>
+                    </div>
+                    <group>
+                        <group string="Training">
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="batch_id" readonly="state != 'draft'" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" options="{'no_create': True}"/>
+                            <field name="instructor_id" readonly="state not in ('draft','scheduled')" options="{'no_create': True}"/>
+                            <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab" required="kind != 'theory'" readonly="state not in ('draft','scheduled')" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="planned_start" readonly="state not in ('draft','scheduled')"/>
+                            <field name="planned_end" readonly="state not in ('draft','scheduled')"/>
+                            <field name="actual_start" invisible="state == 'draft'" readonly="state not in ('scheduled','in_progress')"/>
+                            <field name="actual_end" invisible="state in ('draft','scheduled')" readonly="state != 'in_progress'"/>
+                            <field name="participant_count"/>
+                        </group>
+                    </group>
+                    <group string="Participants" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer">
+                        <field name="enrollment_ids" nolabel="1" colspan="2" readonly="state != 'draft'"
+                               domain="[('batch_id','=',batch_id),('state','in',['confirmed','in_progress'])]"
+                               options="{'no_create': True}">
+                            <list>
+                                <field name="name"/>
+                                <field name="student_id"/>
+                                <field name="course_id"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_session_search" model="ir.ui.view">
+        <field name="name">golok.vti.session.search</field>
+        <field name="model">golok.vti.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="batch_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/>
+                <field name="instructor_id"/>
+                <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <field name="student_ids"/>
+                <filter name="current" string="Scheduled or Running" domain="[('state','in',['scheduled','in_progress'])]"/>
+                <filter name="drafts" string="Drafts" domain="[('state','=','draft')]"/>
+                <filter name="completed" string="Completed" domain="[('state','=','completed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter name="additional" string="Additional Training" domain="[('kind','=','additional')]"/>
+                <separator/>
+                <filter name="dates" string="Planned Start" date="planned_start"/>
+                <group>
+                    <filter name="by_instructor" string="Instructor" context="{'group_by':'instructor_id'}"/>
+                    <filter name="by_kind" string="Session Type" context="{'group_by':'kind'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_session" model="ir.actions.act_window">
+        <field name="name">Training Sessions</field>
+        <field name="res_model">golok.vti.session</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="search_view_id" ref="view_session_search"/>
+    </record>
+    <menuitem id="menu_training_operations" parent="menu_training" name="Training" sequence="15"/>
+    <menuitem id="menu_session" parent="menu_training_operations" action="action_session" sequence="10"/>
+</odoo>
