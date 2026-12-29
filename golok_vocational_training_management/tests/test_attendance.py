@@ -10,7 +10,7 @@ from odoo.tools import mute_logger
 from .test_scheduling import MODULE, SchedulingCase
 
 
-class TestAttendance(SchedulingCase):
+class AttendanceCase(SchedulingCase):
     def begin(self, day=0, duration=240, **values):
         start = self.start + timedelta(days=day)
         session = self.book(planned_start=start, planned_end=start + timedelta(minutes=duration), **values)
@@ -36,6 +36,8 @@ class TestAttendance(SchedulingCase):
             form.planned_end = start + timedelta(hours=4)
         return form.record
 
+
+class TestAttendance(AttendanceCase):
     def test_t20_teaching_load(self):
         students = self._participants(20)
         session = self.finish(enrollment_ids=[Command.set(students.ids)])

@@ -1,0 +1,168 @@
+<odoo>
+    <record id="view_batch_completion" model="ir.ui.view">
+        <field name="name">golok.vti.batch.completion</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="inherit_id" ref="view_batch_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer">
+                    <button name="action_complete_batch" type="object" string="Complete Batch" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"
+                            confirm="Close admissions? Unfinished students will remain in training." invisible="completed_at or not id"/>
+                    <button name="action_unfinished" type="object" string="Unfinished Students" invisible="not id"/>
+                    <field name="unfinished_count" widget="badge"/>
+                    <field name="completed_at" invisible="not completed_at"/>
+                    <field name="completed_by" invisible="not completed_at"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_enrollment_results" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.results</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="inherit_id" ref="view_enrollment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_complete_training" type="object" string="Complete Training" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator" invisible="state != 'in_progress'"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Results" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer" invisible="state == 'draft'">
+                    <button name="action_prepare_assessments" type="object" string="Prepare Assessments" class="btn-primary"
+                            groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator" invisible="assessment_ids or state == 'cancelled'"/>
+                    <button name="action_marksheet" type="object" string="Print Marksheet" invisible="not assessment_ids or state == 'cancelled'"/>
+                    <group><field name="result" widget="badge"/><field name="marks"/><field name="maximum"/><field name="percentage"/></group>
+                    <field name="assessment_ids">
+                        <list create="0" delete="0">
+                            <field name="name"/><field name="kind"/><field name="mandatory"/>
+                            <field name="max_marks"/><field name="pass_marks"/><field name="approved_id"/>
+                            <field name="approved_score" invisible="not approved_id"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_assessment_list" model="ir.ui.view">
+        <field name="name">golok.vti.assessment.list</field>
+        <field name="model">golok.vti.assessment</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="enrollment_id"/><field name="batch_id"/><field name="name"/><field name="kind"/>
+                <field name="instructor_id"/><field name="pass_marks"/><field name="max_marks"/>
+                <field name="approved_id"/><field name="approved_score" invisible="not approved_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_assessment_form" model="ir.ui.view">
+        <field name="name">golok.vti.assessment.form</field>
+        <field name="model">golok.vti.assessment</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_attempt" type="object" string="Assign New Attempt" class="btn-primary" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"/>
+                </header>
+                <sheet>
+                    <h1><field name="name" readonly="1"/></h1>
+                    <group>
+                        <group>
+                            <field name="enrollment_id" readonly="1"/><field name="batch_id"/>
+                            <field name="instructor_id" domain="[('batch_ids','in',[batch_id])]" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="kind" readonly="1"/><field name="mandatory" readonly="1"/>
+                            <field name="max_marks" readonly="1"/><field name="pass_marks" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="attempt_ids" readonly="1">
+                        <list><field name="number"/><field name="teacher"/><field name="batch_code"/><field name="score"/>
+                            <field name="state"/><field name="approved_by"/><field name="approved_at"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_attempt_list" model="ir.ui.view">
+        <field name="name">golok.vti.attempt.list</field>
+        <field name="model">golok.vti.attempt</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-info="state == 'submitted'" decoration-warning="state == 'returned'">
+                <field name="learner"/><field name="reference"/><field name="batch_code"/><field name="subject"/>
+                <field name="number"/><field name="teacher"/><field name="score"/><field name="max_marks"/>
+                <field name="state" widget="badge"/><field name="passed" invisible="state != 'approved'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_attempt_form" model="ir.ui.view">
+        <field name="name">golok.vti.attempt.form</field>
+        <field name="model">golok.vti.attempt</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_submit" type="object" string="Submit Marks" class="btn-primary"
+                            invisible="not can_mark or state not in ('draft','returned')" confirm="Submit the displayed score for review?"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" groups="golok_vocational_training_management.group_exam" invisible="state != 'submitted'"/>
+                    <button name="action_return" type="object" string="Return for Correction" groups="golok_vocational_training_management.group_exam" invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar" readonly="1"/>
+                </header>
+                <sheet>
+                    <h1><field name="subject"/></h1>
+                    <group>
+                        <group><field name="learner"/><field name="reference"/><field name="batch_code"/>
+                            <field name="teacher"/><field name="number" readonly="1"/></group>
+                        <group><field name="max_marks"/><field name="pass_marks"/><field name="can_mark" invisible="1"/>
+                            <field name="score" readonly="not can_mark or state not in ('draft','returned')"/>
+                            <field name="passed" invisible="state != 'approved'"/></group>
+                    </group>
+                    <group string="Review">
+                        <field name="submitted_by" readonly="1"/><field name="returned_by" readonly="1"/>
+                        <field name="approved_by" readonly="1"/><field name="approved_at" readonly="1"/>
+                        <field name="previous_id" readonly="1" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_assessment" model="ir.actions.act_window">
+        <field name="name">Assessments</field><field name="res_model">golok.vti.assessment</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="action_attempt" model="ir.actions.act_window">
+        <field name="name">Assessment Attempts</field><field name="res_model">golok.vti.attempt</field><field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_exams" parent="menu_training" name="Examinations" sequence="18"/>
+    <menuitem id="menu_assessment" parent="menu_exams" action="action_assessment" sequence="10"/>
+    <menuitem id="menu_attempt" parent="menu_exams" action="action_attempt" sequence="20"/>
+    <record id="report_marksheet" model="ir.actions.report">
+        <field name="name">Student Marksheet</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">golok_vocational_training_management.marksheet</field>
+    </record>
+    <template id="marksheet">
+        <html><head><meta charset="utf-8"/></head><body><main>
+            <div t-foreach="docs" t-as="o" class="article" data-oe-model="golok.vti.enrollment" t-att-data-oe-id="o.id">
+                <div class="page" style="font-family:Arial,sans-serif;color:#17364b;padding:30px">
+                    <h3 style="color:#087870" t-out="o.batch_id.institute_id.name"/>
+                    <h1>Student Marksheet</h1>
+                    <h2 t-out="o.student_id.name"/>
+                    <p><span t-out="o.name"/> · <span t-out="o.course_title"/> · <span t-out="o.batch_id.code"/></p>
+                    <table style="width:100%;text-align:left;border-collapse:collapse" cellpadding="10">
+                        <thead style="background:#17364b;color:white"><tr>
+                            <th>Assessment</th><th>Required</th><th>Maximum</th><th>Pass mark</th><th>Score</th><th>Result</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="o.assessment_ids" t-as="a" style="border-bottom:1px solid #cbdae1">
+                                <td t-out="a.name"/><td t-out="'Yes' if a.mandatory else 'No'"/>
+                                <td t-out="'%g' % a.max_marks"/><td t-out="'%g' % a.pass_marks"/>
+                                <td t-out="'%g' % a.approved_score if a.approved_id else '-'"/>
+                                <td t-out="('Pass' if a.approved_id.passed else 'Fail') if a.approved_id else 'Pending'"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h2 style="background:#e6f4f1;padding:15px">
+                        <span t-out="'%g/%g' % (o.marks, o.maximum)"/> · <span t-out="'%.1f%%' % o.percentage"/> · <span t-field="o.result"/>
+                    </h2>
+                    <p>Only approved scores count. Each required assessment must be passed separately.</p>
+                </div>
+            </div>
+        </main></body></html>
+    </template>
+</odoo>
