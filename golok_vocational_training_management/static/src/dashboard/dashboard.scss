@@ -1,0 +1,36 @@
+.vti-overview {
+    background: #fbf7ed;
+    color: #172d49;
+    height: 100%;
+    overflow: auto;
+    padding: clamp(12px, 3vw, 40px);
+    .vti-wrap { max-width: 1200px; margin: auto; }
+    header {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+        gap: 16px; background: #172d49; color: #fbf7ed;
+        padding: clamp(18px, 3vw, 36px); border-radius: 15px; border-bottom: 4px solid #bc9651;
+        p { text-transform: uppercase; letter-spacing: .14em; font-weight: 600; font-size: 12px; }
+        h1 { color: inherit; font-size: clamp(24px, 3vw, 34px); margin: 0; }
+        button { background: #fbf7ed; color: #172d49; padding: 10px 16px; }
+        button:hover { background: #bc9651; color: #172d49; }
+    }
+    .vti-filters, .vti-cards {
+        display: grid; gap: 16px; margin-top: 22px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    }
+    label { min-width: 0; font-weight: 600; }
+    select { margin-top: 6px; min-height: 44px; color: #172d49; border: 1px solid #7e8792; }
+    .vti-note { padding: 18px 0; font-size: 16px; }
+    .vti-cards button {
+        border: 1px solid #dedacf; border-radius: 12px; background: white; color: inherit;
+        padding: 20px; text-align: start; overflow-wrap: anywhere; min-width: 0;
+        box-shadow: 0 3px 8px #172d4908;
+        &:hover { border-color: #bc9651; box-shadow: 0 4px 12px #172d491a; }
+        i:first-child { background: #fbf7ed; padding: 10px; border-radius: 10px; font-size: 18px; }
+        i:nth-child(2) { float: right; font-size: 24px; }
+        strong { display: block; font-size: 30px; margin: 10px 0 2px; }
+        span { font-size: 15px; }
+    }
+    :focus-visible { outline: 3px solid #172d49; outline-offset: 3px; }
+    header :focus-visible { outline-color: #fbf7ed; }
+}

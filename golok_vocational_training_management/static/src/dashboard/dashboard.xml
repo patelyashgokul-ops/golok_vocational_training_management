@@ -1,0 +1,54 @@
+<templates xml:space="preserve">
+    <t t-name="golok_vocational_training_management.Dashboard">
+        <main class="vti-overview" aria-label="Training overview">
+            <div class="vti-wrap">
+                <header>
+                    <div>
+                        <p>Vocational training</p>
+                        <h1>Institute overview</h1>
+                    </div>
+                    <button class="btn" t-on-click="() => this.load()" aria-label="Refresh overview">
+                        <i class="fa fa-refresh" aria-hidden="true"/> Refresh
+                    </button>
+                </header>
+                <t t-set="data" t-value="this.data()"/>
+                <div t-if="this.status() === 'loading'" role="status" class="vti-note">Loading overview…</div>
+                <div t-elif="this.status() !== 'ready'" role="alert" class="vti-note">
+                    <p t-if="this.status() === 'denied'">No overview is available for these permissions or filters.</p>
+                    <p t-else="">The overview could not be loaded. Check your connection and try again.</p>
+                    <button class="btn btn-secondary" t-on-click="this.reset">Reset and retry</button>
+                </div>
+                <t t-else="">
+                    <div class="vti-filters">
+                        <label>Company
+                            <select name="company_id" class="form-select" t-on-change="this.change">
+                                <option t-foreach="data.companies" t-as="c" t-key="c[0]" t-att-value="c[0]" t-att-selected="c[0] === data.company" t-esc="c[1]"/>
+                            </select>
+                        </label>
+                        <label t-if="data.year">Academic year
+                            <select name="year_id" class="form-select" t-on-change="this.change">
+                                <option value="0">All years</option>
+                                <option t-foreach="data.year" t-as="y" t-key="y[0]" t-att-value="y[0]" t-att-selected="y[0] === this.filters.year_id" t-esc="y[1]"/>
+                            </select>
+                        </label>
+                        <label t-if="data.trade">Trade
+                            <select name="trade_id" class="form-select" t-on-change="this.change">
+                                <option value="0">All trades</option>
+                                <option t-foreach="data.trade" t-as="t" t-key="t[0]" t-att-value="t[0]" t-att-selected="t[0] === this.filters.trade_id" t-esc="t[1]"/>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="vti-note" role="status" t-if="data.cards.every(c => !c.value)">No matching records. Try a different selection.</p>
+                    <section class="vti-cards" aria-label="Training indicators">
+                        <button t-foreach="data.cards" t-as="card" t-key="card.key" t-att-data-kpi="card.key" t-on-click="() => this.load(card.key)">
+                            <i t-att-class="'fa fa-' + card.icon" aria-hidden="true"/>
+                            <i class="fa fa-angle-right" aria-hidden="true"/>
+                            <strong t-esc="card.value"/>
+                            <span t-esc="card.label"/>
+                        </button>
+                    </section>
+                </t>
+            </div>
+        </main>
+    </t>
+</templates>
