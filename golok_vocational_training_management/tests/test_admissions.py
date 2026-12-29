@@ -1,5 +1,3 @@
-import base64
-
 from psycopg2.errors import UniqueViolation
 
 from odoo import Command
@@ -7,6 +5,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase
 from odoo.tests.common import new_test_user
 from odoo.tools import mute_logger
+from odoo.tools.binary import BinaryBytes
 
 
 MODULE = "golok_vocational_training_management"
@@ -80,7 +79,7 @@ class TestEnrollment(TransactionCase):
             self.student.unlink()
 
     def test_t07_protected_documents(self):
-        payload = base64.b64encode(b"Student document")
+        payload = BinaryBytes(b"Student document", filename="record.txt")
         doc = self.office["golok.vti.document"].create({
             "name": "record.txt", "file": payload, "student_id": self.student.id,
         })
@@ -90,12 +89,12 @@ class TestEnrollment(TransactionCase):
         ])
         attachment.ensure_one()
         self.assertFalse(attachment.public)
-        self.assertEqual(attachment.with_user(self.officer).datas, payload)
+        self.assertEqual(attachment.with_user(self.officer).raw.content, payload.content)
         for role in ("coordinator", "viewer", "unassigned"):
             with self.assertRaises(AccessError):
                 doc.with_user(self.users[role]).read(["file"])
             with self.assertRaises(AccessError):
-                attachment.with_user(self.users[role]).read(["datas"])
+                attachment.with_user(self.users[role]).read(["raw"])
         with self.assertRaises(AccessError):
             self.student.with_user(self.users["viewer"]).read(["document_ids"])
 
@@ -141,7 +140,7 @@ class TestEnrollment(TransactionCase):
         self.assertEqual(self.student.enrollment_count, 1)
         self.assertEqual(self.enrollments.search(self.student.action_enrollments()["domain"]), enrollment)
         self.assertEqual(self.enrollments.search(self.source.action_enrollments()["domain"]), enrollment)
-        self.assertEqual(enrollment.history_ids.mapped("event"), ["confirmed", "created"])
+        self.assertEqual(enrollment.history_ids.sorted("id").mapped("event"), ["created", "confirmed"])
         with self.assertRaises(AccessError):
             enrollment.history_ids.with_user(self.admin).write({"reason": "Rewrite"})
         with self.assertRaises(AccessError):
@@ -184,7 +183,7 @@ class TestEnrollment(TransactionCase):
         self.assertEqual(before, (enrollment.id, enrollment.fee, enrollment.requirements, enrollment.confirmed_at))
         self.assertEqual(self.source.available_places, 30)
         self.assertEqual(self.target.available_places, 29)
-        event = enrollment.history_ids[0]
+        event = enrollment.history_ids.sorted("id")[-1]
         self.assertEqual(event.event, "transferred")
         self.assertEqual(event.source_id, self.source)
         self.assertEqual(event.destination_id, self.target)

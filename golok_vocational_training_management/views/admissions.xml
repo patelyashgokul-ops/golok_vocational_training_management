@@ -117,7 +117,7 @@
                         </page>
                         <page name="history" string="History">
                             <field name="history_ids">
-                                <list>
+                                <list default_order="id desc">
                                     <field name="event_at"/>
                                     <field name="event"/>
                                     <field name="actor_id"/>
