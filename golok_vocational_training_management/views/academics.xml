@@ -119,6 +119,13 @@
                         <field name="currency_id" invisible="1"/>
                         <field name="fee"/>
                         <field name="fee_product_tmpl_id" options="{'no_create': True}"/>
+                        <field name="fee_component_ids">
+                            <list editable="bottom">
+                                <field name="name"/>
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="amount" sum="Total"/>
+                            </list>
+                        </field>
                     </group>
                     <field name="description" placeholder="Description"/>
                     <notebook>

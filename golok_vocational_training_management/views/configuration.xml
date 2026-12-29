@@ -1,5 +1,5 @@
 <odoo>
-    <menuitem id="menu_training" name="Vocational Training" sequence="45" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_admission,golok_vocational_training_management.group_instructor,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_exam,golok_vocational_training_management.group_lab"/>
+    <menuitem id="menu_training" name="Vocational Training" sequence="45" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_admission,golok_vocational_training_management.group_instructor,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_exam,golok_vocational_training_management.group_accountant,golok_vocational_training_management.group_lab"/>
     <menuitem id="menu_configuration" name="Configuration" parent="menu_training" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin"/>
     <record id="view_institute_list" model="ir.ui.view">
         <field name="name">golok.vti.institute.list</field>

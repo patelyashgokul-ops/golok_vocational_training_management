@@ -161,3 +161,9 @@ access_attempt_coordinator,vti.attempt.coordinator,golok.vti.attempt,group_coord
 access_attempt_viewer,vti.attempt.viewer,golok.vti.attempt,group_viewer,r,""
 access_attempt_exam,vti.attempt.exam,golok.vti.attempt,group_exam,ru,""
 access_attempt_instructor,vti.attempt.instructor,golok.vti.attempt,group_instructor,ru,"[('instructor_id.user_id','=',user.id)]"
+rule_fee_component_company,vti.component.company,golok.vti.fee.component,,crud,"[('company_id','in',company_ids)]"
+access_component_admin,vti.component.admin,golok.vti.fee.component,group_admin,crud,
+access_component_manager,vti.component.manager,golok.vti.fee.component,group_manager,crud,
+access_component_admission,vti.component.admission,golok.vti.fee.component,group_admission,r,
+rule_fee_company,vti.fee.company,golok.vti.fee,,crud,"[('company_id','in',company_ids)]"
+access_fee_accountant,vti.fee.accountant,golok.vti.fee,group_accountant,ru,"[] if user.has_group('account.group_account_invoice') else [('id','=',0)]"

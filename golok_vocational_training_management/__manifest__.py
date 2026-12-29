@@ -20,6 +20,7 @@
         "views/scheduling.xml",
         "views/attendance.xml",
         "views/assessment.xml",
+        "views/billing.xml",
     ],
     "application": True,
     "installable": True,
