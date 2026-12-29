@@ -1,0 +1,43 @@
+<odoo>
+    <record id="view_cancel_certificate" model="ir.ui.view">
+        <field name="name">golok.vti.cancel.certificate.form</field>
+        <field name="model">golok.vti.cancel.certificate</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="certificate_id"/><field name="reason"/></group>
+                <footer>
+                    <button name="action_apply" string="Confirm Cancellation" type="object" class="btn-danger"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_result_correction" model="ir.ui.view">
+        <field name="name">golok.vti.result.correction.form</field>
+        <field name="model">golok.vti.result.correction</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="assessment_id"/><field name="previous_id"/><field name="reason"/></group>
+                <footer>
+                    <button name="action_apply" string="Assign Correction" type="object" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_training_audit" model="ir.ui.view">
+        <field name="name">golok.vti.audit.list</field>
+        <field name="model">golok.vti.audit</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="create_date"/><field name="actor_id"/><field name="institute_id"/>
+                <field name="enrollment_id"/><field name="event"/><field name="before"/><field name="after"/><field name="reason"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_training_audit" model="ir.actions.act_window">
+        <field name="name">Training Audit</field><field name="res_model">golok.vti.audit</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_audit" parent="menu_configuration" action="action_training_audit" sequence="90"/>
+</odoo>

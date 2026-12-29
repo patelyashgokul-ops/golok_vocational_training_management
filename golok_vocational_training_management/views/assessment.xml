@@ -59,6 +59,8 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button name="action_attempt" type="object" string="Assign New Attempt" class="btn-primary" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"/>
+                    <field name="approved_id" invisible="1"/>
+                    <button name="action_correction" type="object" string="Correct Approved Result" invisible="not approved_id" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"/>
                 </header>
                 <sheet>
                     <h1><field name="name" readonly="1"/></h1>
@@ -113,6 +115,8 @@
                             <field name="passed" invisible="state != 'approved'"/></group>
                     </group>
                     <group string="Review">
+                        <field name="requested_by" invisible="not correction_reason"/>
+                        <field name="correction_reason" invisible="not correction_reason"/>
                         <field name="submitted_by" readonly="1"/><field name="returned_by" readonly="1"/>
                         <field name="approved_by" readonly="1"/><field name="approved_at" readonly="1"/>
                         <field name="previous_id" readonly="1" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>

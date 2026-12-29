@@ -172,3 +172,10 @@ rule_certificate_company,vti.certificate.company,golok.vti.certificate,,crud,"[(
 access_certificate_officer,vti.certificate.officer,golok.vti.certificate,group_certificate,r,
 access_certificate_admin,vti.certificate.admin,golok.vti.certificate,group_admin,r,
 access_certificate_manager,vti.certificate.manager,golok.vti.certificate,group_manager,r,
+rule_training_audit_company,vti.audit.company,golok.vti.audit,,crud,"[('company_id','in',company_ids)]"
+access_training_audit_manager,vti.audit.manager,golok.vti.audit,group_manager,r,
+access_training_audit_admin,vti.audit.admin,golok.vti.audit,group_admin,r,
+access_certificate_cancel_manager,vti.cancel.manager,golok.vti.cancel.certificate,group_manager,crud,
+access_result_correction_coordinator,vti.result.correction.coordinator,golok.vti.result.correction,group_coordinator,crud,
+access_result_correction_admin,vti.result.correction.admin,golok.vti.result.correction,group_admin,crud,
+access_result_correction_manager,vti.result.correction.manager,golok.vti.result.correction,group_manager,crud,

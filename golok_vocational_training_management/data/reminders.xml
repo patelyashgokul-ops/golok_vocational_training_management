@@ -1,0 +1,23 @@
+<odoo noupdate="1">
+    <record id="activity_hours" model="mail.activity.type">
+        <field name="name">Outstanding Training Hours</field>
+        <field name="res_model">golok.vti.enrollment</field>
+    </record>
+    <record id="activity_results" model="mail.activity.type">
+        <field name="name">Pending Training Results</field>
+        <field name="res_model">golok.vti.enrollment</field>
+    </record>
+    <record id="activity_review" model="mail.activity.type">
+        <field name="name">Certificate Review</field>
+        <field name="res_model">golok.vti.enrollment</field>
+    </record>
+    <record id="cron_training_reminders" model="ir.cron">
+        <field name="name">Vocational Training Reminders</field>
+        <field name="model_id" ref="model_golok_vti_enrollment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_training_reminders()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
