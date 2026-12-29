@@ -1,0 +1,118 @@
+<odoo>
+    <record id="view_enrollment_billing" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.billing</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="inherit_id" ref="view_enrollment_form"/>
+        <field name="arch" type="xml">
+            <field name="fee_product_tmpl_id" position="after">
+                <div groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admission">
+                    <field name="has_fee_plan" invisible="1"/>
+                    <button name="action_prepare_fee" string="Prepare Existing Fee" type="object"
+                            invisible="not fee or has_fee_plan or state in ('draft','cancelled')"/>
+                </div>
+            </field>
+        </field>
+    </record>
+    <record id="view_fee_list" model="ir.ui.view">
+        <field name="name">golok.vti.fee.list</field>
+        <field name="model">golok.vti.fee</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="reference"/><field name="partner_id"/><field name="course_title"/>
+                <field name="currency_id"/><field name="agreed"/><field name="invoice_id"/>
+                <field name="invoice_state" widget="badge"/><field name="unbilled"/>
+                <field name="paid"/><field name="credited"/><field name="residual"/>
+                <field name="due" decoration-warning="due &gt; 0"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_fee_form" model="ir.ui.view">
+        <field name="name">golok.vti.fee.form</field>
+        <field name="model">golok.vti.fee</field>
+        <field name="arch" type="xml">
+            <form create="0" duplicate="0" delete="0">
+                <header>
+                    <button name="action_invoice" string="Create Draft Invoice" type="object" class="btn-primary" invisible="invoice_id or not agreed"/>
+                    <button name="action_invoice" string="Open Invoice" type="object" class="btn-primary" invisible="not invoice_id"/>
+                    <button name="action_statement" string="Fee Statement" type="object"/>
+                    <button name="action_receipts" string="Payment Receipts" type="object" invisible="not payment_ids"/>
+                    <field name="invoice_state" widget="badge"/>
+                </header>
+                <sheet>
+                    <h1><field name="partner_id"/></h1>
+                    <group>
+                        <group string="Agreement">
+                            <field name="company_id" groups="base.group_multi_company"/><field name="reference"/>
+                            <field name="course_title"/><field name="currency_id"/><field name="base_fee"/>
+                            <field name="discount" readonly="invoice_id"/><field name="charge" readonly="invoice_id"/>
+                            <field name="agreed"/>
+                        </group>
+                        <group string="Billing">
+                            <field name="product_id" readonly="invoice_id" options="{'no_create': True}" domain="[('type','=','service'),('sale_ok','=',True)]"/>
+                            <field name="billing_date" readonly="invoice_id"/>
+                            <field name="payment_term_id" readonly="invoice_id" options="{'no_create': True}"/>
+                            <field name="invoice_id"/><field name="unbilled"/><field name="paid"/>
+                            <field name="credited"/><field name="reconciled"/><field name="residual"/><field name="due"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Components"><field name="breakdown" nolabel="1"/></group>
+                        <group string="Installments"><field name="schedule" nolabel="1"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Invoice Lines"><field name="invoice_line_ids">
+                            <list><field name="move_id"/><field name="name"/><field name="product_id"/><field name="price_total"/></list>
+                        </field></page>
+                        <page string="Credits and Refunds"><field name="refund_ids" readonly="1">
+                            <list><field name="name"/><field name="state"/><field name="amount_total"/><field name="amount_residual"/></list>
+                        </field></page>
+                        <page string="Payments"><field name="payment_ids" readonly="1">
+                            <list><field name="name"/><field name="date"/><field name="amount"/><field name="state"/></list>
+                        </field></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_fee" model="ir.actions.act_window">
+        <field name="name">Enrollment Fees</field><field name="res_model">golok.vti.fee</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_fee" parent="menu_training" action="action_fee" sequence="19" groups="golok_vocational_training_management.group_accountant"/>
+    <record id="report_fee_statement" model="ir.actions.report">
+        <field name="name">Fee Statement</field>
+        <field name="model">golok.vti.fee</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">golok_vocational_training_management.fee_statement</field>
+    </record>
+    <template id="fee_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Enrollment Fee Statement</h2>
+                        <h4 t-field="o.partner_id.name"/>
+                        <p><span t-field="o.reference"/> · <span t-field="o.course_title"/> · <span t-field="o.currency_id.name"/></p>
+                        <p>Invoice <span t-field="o.invoice_id"/> <span t-field="o.invoice_state"/></p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Agreed components</th><th>Installments</th></tr></thead>
+                            <tbody><tr><td t-field="o.breakdown"/><td t-field="o.schedule"/></tr></tbody>
+                        </table>
+                        <table class="table table-sm">
+                            <tr><td>Agreed fee</td><td t-field="o.agreed"/></tr>
+                            <tr><td>Unbilled</td><td t-field="o.unbilled"/></tr>
+                            <tr><td>Payments applied</td><td t-field="o.paid"/></tr>
+                            <tr><td>Credits applied</td><td t-field="o.credited"/></tr>
+                            <tr><td>Total reconciled</td><td t-field="o.reconciled"/></tr>
+                            <tr><td>Posted residual</td><td t-field="o.residual"/></tr>
+                            <tr class="fw-bold"><td>Total due</td><td t-field="o.due"/></tr>
+                        </table>
+                        <p t-foreach="o.refund_ids" t-as="credit">
+                            Credit note <span t-field="credit.name"/> · <span t-field="credit.state"/> · <span t-field="credit.amount_total"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
