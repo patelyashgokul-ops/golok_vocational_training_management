@@ -270,3 +270,47 @@ class TestEnrollment(TransactionCase):
             self.ctx["golok.vti.enrollment"].create({"student_id": foreign.id, "batch_id": self.source.id})
         with self.assertRaises(AccessError):
             foreign.with_env(self.office).action_enrollments()
+        other_trade = self.trade.with_company(self.b).create({"name": "Foreign trade"})
+        other_course = self.course.with_company(self.b).create({
+            "name": "Foreign course", "trade_id": other_trade.id,
+        })
+        other_year = self.year.with_company(self.b).create({
+            "name": "2027", "date_start": "2027-01-01", "date_end": "2027-12-31",
+        })
+        other_batch = self.source.with_company(self.b).create(dict(
+            self.batch_vals, name="Foreign batch", course_id=other_course.id, year_id=other_year.id,
+        ))
+        enrollment = self.draft()
+        enrollment.action_confirm()
+        with self.assertRaises(ValidationError):
+            self.wizard(enrollment, other_batch).action_apply()
+        self.assertEqual(enrollment.batch_id, self.source)
+        self.assertEqual(other_batch.available_places, 30)
+
+    def test_single_active_enrollment_per_course(self):
+        first = self.draft()
+        second = self.draft(batch=self.target)
+        first.action_confirm()
+        with self.assertRaises(UniqueViolation), mute_logger("odoo.sql_db"):
+            second.action_confirm()
+        self.assertEqual(self.target.occupied_places, 0)
+        first.action_cancel()
+        second.action_confirm()
+        self.assertEqual(self.target.occupied_places, 1)
+
+    def test_referenced_batch_and_history(self):
+        enrollment = self.draft()
+        enrollment.action_confirm()
+        self.wizard(enrollment, self.target).action_apply()
+        other = self.course.create({"name": "Alternate", "trade_id": self.trade.id})
+        for batch in (self.source, self.target):
+            with self.assertRaises(ValidationError):
+                batch.write({"course_id": other.id})
+            with self.assertRaises(AccessError):
+                batch.unlink()
+        self.source.action_archive()
+        self.assertIn(self.source, enrollment.history_ids.mapped("source_id"))
+        with self.assertRaises(AccessError):
+            enrollment.history_ids.with_user(self.admin).unlink()
+        with self.assertRaises(AccessError):
+            enrollment.unlink()
