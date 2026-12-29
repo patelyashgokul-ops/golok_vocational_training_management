@@ -110,6 +110,24 @@ class TestCertificate(TransactionCase):
             self.review.action_issue_certificate()
         self.assertFalse(self.review.eligible)
 
+    def test_theory_and_attendance_policy(self):
+        self.finish()
+        self.j.batch.institute_id.write({"minimum_attendance": 100, "require_fee_clearance": False})
+        other = self.j.start_another()
+        self.j.train(other, range(5, 15), offset=20)
+        review = self.j.review(other)
+        self.assertIn("1200 minutes", review.blocking_reasons)
+        self.j.train(other, range(5), offset=20)
+        self.j.train(other, [15], offset=20)
+        line = other.attendance_ids.filtered(lambda a: a.session_id.kind == "additional")[:1]
+        line.with_user(self.j.users["coordinator"])._correct("absent", 0, "Absence confirmed")
+        self.j.complete(other)
+        self.j.assess(other)
+        self.assertEqual(other.practical_done, 2400)
+        self.assertFalse(review.eligible)
+        with self.assertRaisesRegex(ValidationError, "Minimum attendance"):
+            review.action_issue_certificate()
+
     def test_t50_t95_t167_issue(self):
         self.ready()
         cert = self.issue(self.review)
