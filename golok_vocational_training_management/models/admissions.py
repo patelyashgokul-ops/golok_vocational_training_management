@@ -125,6 +125,7 @@ class Batch(models.Model):
 
 class Enrollment(models.Model):
     _name = "golok.vti.enrollment"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "Student Enrollment"
     _check_company_auto = True
     _order = "id desc"
@@ -314,6 +315,7 @@ class Enrollment(models.Model):
         destination._reserve_place()
         super().write({"batch_id": destination.id})
         self._record_event("transferred", source, destination, reason.strip())
+        self._audit_event("transfer", source.code, destination.code, reason.strip())
 
 
 class EnrollmentHistory(models.Model):

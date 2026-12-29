@@ -135,6 +135,15 @@ class Assessment(models.Model):
         return super().write(vals)
 
     def action_attempt(self):
+        return self._assign_attempt()
+
+    def action_correction(self):
+        require_planner(self)
+        return {"type": "ir.actions.act_window", "name": _("Correct Approved Result"),
+                "res_model": "golok.vti.result.correction", "view_mode": "form", "target": "new",
+                "context": {"default_assessment_id": self.id, "default_previous_id": self.approved_id.id}}
+
+    def _assign_attempt(self, correction=None):
         require_planner(self)
         self.check_access("write")
         self.lock_for_update()
@@ -144,10 +153,14 @@ class Assessment(models.Model):
                 or self.instructor_id not in self.batch_id.instructor_ids or not self.instructor_id.active
                 or not self.instructor_id.user_id):
             raise ValidationError(_("Select a current batch instructor with a user on a valid enrollment."))
-        if self.attempt_ids.filtered(lambda a: a.state != "approved") or (previous and previous.passed):
+        if correction and (not previous or previous != correction.previous_id or not correction.reason.strip()):
+            raise ValidationError(_("Provide a reason for correcting the current approved result."))
+        if self.attempt_ids.filtered(lambda a: a.state != "approved") or (previous and previous.passed and not correction):
             raise ValidationError(_("Finish the open attempt. Only an approved failure can be retaken."))
         attempt = self.env["golok.vti.attempt"].sudo().with_context({}).create({
             "assessment_id": self.id, "batch_id": self.batch_id.id, "instructor_id": self.instructor_id.id,
+            "correction_reason": correction.reason.strip() if correction else False,
+            "requested_by": self.env.uid if correction else False,
             "previous_id": previous.id, "number": len(self.attempt_ids) + 1,
         })
         return {"type": "ir.actions.act_window", "name": _("Assessment Attempt"),
@@ -158,6 +171,12 @@ class Assessment(models.Model):
         if attempt.assessment_id != self or attempt.previous_id != self.approved_id:
             raise ValidationError(_("This attempt is no longer current."))
         super(Assessment, self).write({"approved_id": attempt.id})
+        if attempt.previous_id:
+            self.enrollment_id._audit_event(
+                "result", f"{self.name} #{attempt.previous_id.number} · {attempt.previous_id.score:g}",
+                f"{self.name} #{attempt.number} · {attempt.score:g}",
+                attempt.correction_reason or _("Approved reassessment"),
+            )
 
 
 class Attempt(models.Model):
@@ -181,6 +200,8 @@ class Attempt(models.Model):
     number = fields.Integer(required=True)
     previous_id = fields.Many2one("golok.vti.attempt", ondelete="restrict", groups=ROSTER_READERS)
     score = fields.Float()
+    correction_reason = fields.Text(readonly=True)
+    requested_by = fields.Many2one("res.users", readonly=True, ondelete="restrict")
     state = fields.Selection([("draft", "Draft"), ("submitted", "Submitted"), ("returned", "Returned"),
                               ("approved", "Approved")], required=True, default="draft")
     submitted_by = fields.Many2one("res.users", ondelete="restrict")

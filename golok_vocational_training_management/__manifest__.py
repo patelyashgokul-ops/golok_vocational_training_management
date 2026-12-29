@@ -22,6 +22,8 @@
         "views/assessment.xml",
         "views/billing.xml",
         "views/certificate.xml",
+        "views/audit.xml",
+        "data/reminders.xml",
     ],
     "application": True,
     "installable": True,

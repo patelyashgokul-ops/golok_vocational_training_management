@@ -1,4 +1,10 @@
+from io import BytesIO
+
+import qrcode
+
 from odoo import _, api, fields, models
+from odoo.tools import sql
+from odoo.tools.binary import BinaryBytes
 from odoo.exceptions import AccessError, ValidationError
 
 from .resources import MANAGERS, MODULE
@@ -35,7 +41,7 @@ class Enrollment(models.Model):
             return "due" if self.fee else "clear"
         return "clear" if self.currency_id.is_zero(plan.due) else "due"
 
-    def _certificate_checks(self):
+    def _certificate_checks(self, *, ignore_issued=False):
         """Evaluate the frozen admission policy against current validated records."""
         self.ensure_one()
         reasons = []
@@ -58,11 +64,11 @@ class Enrollment(models.Model):
         clearance = self._fee_clearance()
         if clearance == "due":
             reasons.append(_("Fee clearance is outstanding."))
-        if self.certificate_ids:
+        if not ignore_issued and self.certificate_ids.filtered(lambda c: c.state == "issued"):
             reasons.append(_("A certificate has already been issued."))
         return clearance, reasons
 
-    @api.depends("state", "policy", "practical_remaining", "theory_remaining", "result",
+    @api.depends("state", "policy", "practical_remaining", "theory_remaining", "result", "certificate_ids.state",
                  "attendance_ids.credited_minutes", "attendance_ids.session_id.state", "certificate_ids",
                  "fee_plan_ids.agreed", "fee_plan_ids.invoice_id.state", "fee_plan_ids.invoice_id.amount_total",
                  "fee_plan_ids.invoice_id.amount_residual")
@@ -75,6 +81,9 @@ class Enrollment(models.Model):
             record.eligible = not reasons
 
     def action_issue_certificate(self):
+        return self._issue_certificate()
+
+    def _issue_certificate(self, previous=None):
         self.ensure_one()
         self.check_access("read")
         if not self.env.user.has_group(OFFICER):
@@ -84,6 +93,12 @@ class Enrollment(models.Model):
             enrollment.lock_for_update()
             # Version the row to make stale, overlapping repeatable-read requests retry.
             self.env.cr.execute("UPDATE golok_vti_enrollment SET write_date = write_date WHERE id = %s", [self.id])
+            if previous:
+                if (previous.state != "cancelled" or previous.enrollment_id != self
+                        or previous != enrollment.certificate_ids.sorted("id")[-1:]):
+                    raise ValidationError(_("Only the latest cancelled certificate can be replaced."))
+            elif enrollment.certificate_ids:
+                raise ValidationError(_("A certificate has already been issued. Use Reissue on the cancelled record."))
             if (enrollment.policy or {}).get("require_fee_clearance"):
                 plan = enrollment.fee_plan_ids
                 plan.lock_for_update()
@@ -92,11 +107,14 @@ class Enrollment(models.Model):
             clearance, reasons = enrollment._certificate_checks()
             if reasons:
                 raise ValidationError("\n".join(reasons))
-            certificate = enrollment._create_certificate(clearance)
+            certificate = enrollment._create_certificate(clearance, previous)
+            enrollment._audit_event("reissued" if previous else "issued",
+                                    previous.name if previous else "", certificate.name,
+                                    previous.cancel_reason if previous else "")
         return {"type": "ir.actions.act_window", "name": _("Issued Certificate"),
                 "res_model": certificate._name, "res_id": certificate.id, "view_mode": "form"}
 
-    def _create_certificate(self, clearance):
+    def _create_certificate(self, clearance, previous):
         self.ensure_one()
         institute = self.batch_id.institute_id
         sessions = self.attendance_ids.filtered("credited_minutes").session_id
@@ -104,6 +122,7 @@ class Enrollment(models.Model):
         if not number:
             raise ValidationError(_("Configure the certificate sequence."))
         return self.env["golok.vti.certificate"].create({
+            "previous_id": previous.id if previous else False,
             "name": f"{self.company_id.id}-{number}", "enrollment_id": self.id,
             "company_id": self.company_id.id, "reference": self.name,
             "student_name": self.student_id.name, "student_code": self.student_id.code,
@@ -155,8 +174,65 @@ class Certificate(models.Model):
     signatory_title = fields.Char(required=True)
     logo = fields.Binary(attachment=False)
 
-    _one_issued = models.Constraint("UNIQUE(enrollment_id)", "This enrollment already has a certificate.")
+    state = fields.Selection([("issued", "Issued"), ("cancelled", "Cancelled")], default="issued", required=True)
+    previous_id = fields.Many2one("golok.vti.certificate", ondelete="restrict", check_company=True, copy=False)
+    replacement_ids = fields.One2many("golok.vti.certificate", "previous_id")
+    cancelled_by = fields.Many2one("res.users", ondelete="restrict", copy=False)
+    cancelled_at = fields.Datetime(copy=False)
+    cancel_reason = fields.Text(copy=False)
+    qr_reference = fields.Char(compute="_compute_qr_reference", store=True, index=True)
+    qr_image = fields.Binary(compute="_compute_qr_image")
+    _single_active = models.UniqueIndex("(enrollment_id) WHERE state = 'issued'",
+                                        "This enrollment already has a certificate.")
+    _one_successor = models.Constraint("UNIQUE(previous_id)", "A replacement already exists.")
+    _qr_unique = models.Constraint("UNIQUE(qr_reference)", "Duplicate QR reference.")
     _number = models.Constraint("UNIQUE(company_id, name)", "This certificate number is already in use.")
+
+    def init(self):
+        # Replace the Prompt 10 lifetime constraint with the active-only index.
+        super().init()
+        if sql.constraint_definition(self.env.cr, self._table, "golok_vti_certificate_one_issued"):
+            sql.drop_constraint(self.env.cr, self._table, "golok_vti_certificate_one_issued")
+
+    @api.depends("name", "company_id")
+    def _compute_qr_reference(self):
+        for cert in self:
+            cert.qr_reference = f"VTI/{cert.company_id.id}/{cert.name}"
+
+    @api.depends("qr_reference")
+    def _compute_qr_image(self):
+        for cert in self:
+            data = BytesIO()
+            qrcode.make(cert.qr_reference).save(data, format="PNG")
+            cert.qr_image = BinaryBytes(data.getvalue(), filename="reference.png")
+
+    def action_cancel_dialog(self):
+        self.ensure_one()
+        self.check_access("read")
+        if not self.env.user.has_group(f"{MODULE}.group_manager"):
+            raise AccessError(_("Only an institute manager can cancel certificates."))
+        return {"type": "ir.actions.act_window", "name": _("Cancel Certificate"),
+                "res_model": "golok.vti.cancel.certificate", "view_mode": "form", "target": "new",
+                "context": {"default_certificate_id": self.id}}
+
+    def _cancel_certificate(self, reason):
+        self.action_cancel_dialog()
+        if not (reason or "").strip():
+            raise ValidationError(_("Provide a cancellation reason."))
+        cert = self.sudo()
+        with self.env.cr.savepoint():
+            cert.enrollment_id.lock_for_update()
+            cert.lock_for_update()
+            if cert.state != "issued":
+                raise ValidationError(_("Only issued certificates may be cancelled."))
+            super(Certificate, cert).write({"state": "cancelled", "cancelled_by": self.env.uid,
+                                            "cancelled_at": fields.Datetime.now(), "cancel_reason": reason.strip()})
+            cert.enrollment_id._audit_event("cancelled", cert.name, "Cancelled", reason.strip())
+
+    def action_reissue(self):
+        self.ensure_one()
+        self.check_access("read")
+        return self.enrollment_id._issue_certificate(self)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -179,3 +255,17 @@ class Certificate(models.Model):
         self.ensure_one()
         self.check_access("read")
         return self.env.ref(f"{MODULE}.report_certificate").report_action(self)
+
+
+class CancelCertificate(models.TransientModel):
+    _name = "golok.vti.cancel.certificate"
+    _description = "Cancel Certificate"
+
+    certificate_id = fields.Many2one("golok.vti.certificate", required=True, readonly=True)
+    reason = fields.Text(required=True)
+
+    def action_apply(self):
+        self.ensure_one()
+        self.check_access("write")
+        self.certificate_id._cancel_certificate(self.reason)
+        return {"type": "ir.actions.act_window_close"}

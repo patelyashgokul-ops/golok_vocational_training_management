@@ -176,6 +176,7 @@ class TestAssessment(AttendanceCase):
         self.assertEqual(self.two.state, "confirmed")
         with self.assertRaises(ValidationError):
             self.batch._reserve_place()
-        with self.assertRaises(ValidationError):
-            self.learner.attendance_ids[0]._correct("absent", 0, "Late correction")
-        self.assertEqual(self.learner.theory_done, 1200)
+        self.learner.attendance_ids.filtered(lambda line: line.kind == "theory")[0]._correct(
+            "absent", 0, "Late correction")
+        self.assertEqual(self.learner.theory_done, 960)
+        self.assertFalse(self.one.eligible)

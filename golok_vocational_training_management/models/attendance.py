@@ -209,6 +209,7 @@ class Attendance(models.Model):
             raise ValidationError(_("Change the attendance and provide a correction reason."))
         check_minutes(self.env, status, minutes, self.actual_minutes)
         with self.env.cr.savepoint():
+            before = f"{self.session_id.name} · {self.status} · {self.minutes} min"
             self.env["golok.vti.attendance.audit"].sudo().with_context({}).create({
                 "line_id": self.id, "actor_id": self.env.uid, "reason": reason.strip(),
                 "old_status": self.status, "old_minutes": self.minutes,
@@ -216,8 +217,7 @@ class Attendance(models.Model):
             })
             super().write({"status": status, "minutes": minutes})
             self._validate_lines()
-            if self.enrollment_id.state == "completed":
-                self.enrollment_id._check_required_minutes()
+            self.enrollment_id._audit_event("attendance", before, f"{status} · {minutes} min", reason.strip())
 
 
 class AttendanceAudit(models.Model):
