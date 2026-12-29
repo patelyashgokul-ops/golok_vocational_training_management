@@ -7,3 +7,4 @@ from . import test_scheduling
 from . import test_attendance
 from . import test_assessment
 from . import test_billing
+from . import test_certificate
