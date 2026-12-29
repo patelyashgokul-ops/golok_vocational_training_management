@@ -1,0 +1,291 @@
+<odoo>
+    <record id="menu_admissions" model="ir.ui.menu"><field name="name">Students</field></record>
+    <record id="menu_certification" model="ir.ui.menu"><field name="name">Certificates</field></record>
+    <record id="menu_resources" model="ir.ui.menu"><field name="sequence">16</field></record>
+    <menuitem id="menu_fees" parent="menu_training" name="Fees" sequence="19" groups="golok_vocational_training_management.group_accountant"/>
+    <record id="menu_fee" model="ir.ui.menu"><field name="parent_id" ref="menu_fees"/></record>
+    <menuitem id="menu_reporting" parent="menu_training" name="Reporting" sequence="30"/>
+    <record id="view_instructor_delivered" model="ir.ui.view">
+        <field name="name">golok.vti.instructor.delivered</field>
+        <field name="model">golok.vti.instructor</field>
+        <field name="inherit_id" ref="view_instructor_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_delivered" type="object" class="oe_stat_button" icon="fa-clock-o">
+                    <field name="delivered_count" widget="statinfo" string="Delivered Sessions"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_lab_delivered" model="ir.ui.view">
+        <field name="name">golok.vti.lab.delivered</field>
+        <field name="model">golok.vti.lab</field>
+        <field name="inherit_id" ref="view_lab_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_delivered" type="object" class="oe_stat_button" icon="fa-clock-o">
+                    <field name="delivered_count" widget="statinfo" string="Delivered Sessions"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_report_enrollment_search" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.report.search</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="student_id"/><field name="report_trade_id"/>
+                <field name="course_id"/><field name="batch_id"/><field name="report_year_id"/>
+                <filter name="incomplete" string="Hours Remaining" domain="['|',('practical_remaining','&gt;',0),('theory_remaining','&gt;',0)]"/>
+                <separator/>
+                <filter name="pending" string="Pending Results" domain="[('result','=','pending')]" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>
+                <filter name="passed" string="Approved Pass" domain="[('result','=','pass')]" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>
+                <filter name="failed" string="Approved Failure" domain="[('result','=','fail')]" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>
+                <separator/>
+                <filter name="eligible" string="Eligible to Issue" domain="[('eligible','=',True)]" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_certificate"/>
+                <group>
+                    <filter name="trade" string="Trade" context="{'group_by':'report_trade_id'}"/>
+                    <filter name="course" string="Course" context="{'group_by':'course_id'}"/>
+                    <filter name="batch" string="Batch" context="{'group_by':'batch_id'}"/>
+                    <filter name="student" string="Student" context="{'group_by':'student_id'}"/>
+                    <filter name="year" string="Academic Year" context="{'group_by':'report_year_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_report_enrollment_list" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.report.list</field>
+        <field name="model">golok.vti.enrollment</field><field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header><button name="action_print_progress" type="object" string="Print Progress" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/></header>
+                <field name="name"/><field name="student_id"/><field name="report_trade_id"/>
+                <field name="course_title" optional="hide"/><field name="batch_id"/>
+                <field name="report_year_id" optional="hide"/><field name="state" widget="badge"/>
+                <field name="practical_minutes" string="Practical Required (min)" sum="Minutes" optional="show"/>
+                <field name="practical_done" string="Practical Done (min)" sum="Minutes" optional="show"/>
+                <field name="practical_remaining" string="Practical Remaining (min)" sum="Minutes" optional="show"/>
+                <field name="theory_minutes" string="Theory Required (min)" sum="Minutes" optional="hide"/>
+                <field name="theory_done" string="Theory Done (min)" sum="Minutes" optional="hide"/>
+                <field name="theory_remaining" string="Theory Remaining (min)" sum="Minutes" optional="hide"/>
+                <field name="result" widget="badge"/><field name="eligible"/><field name="blocking_reasons" optional="hide"/>
+                <button type="object" name="action_print_progress" string="Progress PDF" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_report_enrollment_pivot" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.pivot</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="arch" type="xml">
+            <pivot display_quantity="1">
+                <field name="report_trade_id" type="row"/><field name="batch_id" type="row"/>
+                <field name="practical_minutes" type="measure"/><field name="practical_done" type="measure"/>
+                <field name="practical_remaining" type="measure"/><field name="theory_minutes" type="measure"/>
+                <field name="theory_done" type="measure"/><field name="theory_remaining" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_report_enrollment_graph" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.graph</field><field name="model">golok.vti.enrollment</field>
+        <field name="arch" type="xml">
+            <graph><field name="batch_id"/><field name="practical_remaining" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_report_session_list" model="ir.ui.view">
+        <field name="name">golok.vti.session.report.list</field><field name="model">golok.vti.session</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/><field name="planned_start"/><field name="kind"/><field name="state" widget="badge"/>
+                <field name="batch_id" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/><field name="instructor_id"/>
+                <field name="lab_id" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <field name="planned_minutes" sum="Planned"/><field name="delivered_minutes" sum="Delivered"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_report_session_pivot" model="ir.ui.view">
+        <field name="name">golok.vti.session.pivot</field><field name="model">golok.vti.session</field>
+        <field name="arch" type="xml">
+            <pivot><field name="instructor_id" type="row"/><field name="lab_id" type="row" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <field name="planned_minutes" type="measure"/><field name="delivered_minutes" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_report_session_graph" model="ir.ui.view">
+        <field name="name">golok.vti.session.graph</field><field name="model">golok.vti.session</field>
+        <field name="arch" type="xml">
+            <graph><field name="instructor_id"/><field name="delivered_minutes" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_report_attendance_pivot" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.pivot</field><field name="model">golok.vti.attendance</field>
+        <field name="arch" type="xml">
+            <pivot display_quantity="1"><field name="session_id" type="row"/><field name="status" type="col"/>
+                <field name="credited_minutes" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_report_attendance_list" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.report.list</field><field name="model">golok.vti.attendance</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="student_code"/><field name="student_name"/><field name="session_id"/><field name="kind"/>
+                <field name="status"/><field name="actual_minutes"/><field name="credited_minutes" sum="Credited minutes"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_report_fee_list" model="ir.ui.view">
+        <field name="name">golok.vti.fee.report.list</field><field name="model">golok.vti.fee</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header><button name="action_fee_summary" type="object" string="Print Currency Totals"/></header>
+                <field name="reference"/><field name="partner_id"/><field name="currency_id"/><field name="invoice_id"/>
+                <field name="invoice_state"/><field name="agreed"/><field name="unbilled"/><field name="paid"/>
+                <field name="credited"/><field name="residual"/><field name="due"/>
+                <button name="action_statement" type="object" string="Statement"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_report_certificate_search" model="ir.ui.view">
+        <field name="name">golok.vti.certificate.report.search</field><field name="model">golok.vti.certificate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="qr_reference"/><field name="student_name"/><field name="trade_name"/><field name="course_name"/>
+                <filter name="issued" string="Issued" domain="[('state','=','issued')]"/><filter name="cancelled" string="Cancelled" domain="[('state','=','cancelled')]"/>
+                <filter name="issued_date" string="Issue Date" date="issued_on"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_report_attendance_search" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.report.search</field><field name="model">golok.vti.attendance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="session_id"/><field name="student_code"/><field name="student_name"/><field name="status"/>
+                
+                <filter name="session" string="Session" context="{'group_by':'session_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_report_fee_search" model="ir.ui.view">
+        <field name="name">golok.vti.fee.report.search</field><field name="model">golok.vti.fee</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/><field name="partner_id"/><field name="invoice_id"/><field name="currency_id"/>
+                
+                <filter name="currency" string="Currency" context="{'group_by':'currency_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_academic_report" model="ir.actions.act_window">
+        <field name="name">Students by Trade and Batch</field><field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list,pivot,graph,form</field><field name="view_id" ref="view_report_enrollment_list"/>
+        <field name="search_view_id" ref="view_report_enrollment_search"/>
+        <field name="domain">[('state','in',['confirmed','in_progress','completed'])]</field><field name="context">{'search_default_trade':1,'search_default_batch':2}</field>
+    </record>
+    <menuitem id="menu_academic_report" parent="menu_reporting" action="action_academic_report" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_admission" sequence="10"/>
+    <record id="action_hours_report" model="ir.actions.act_window">
+        <field name="name">Training Hours</field><field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list,pivot,graph,form</field><field name="view_id" ref="view_report_enrollment_list"/>
+        <field name="search_view_id" ref="view_report_enrollment_search"/>
+        <field name="domain">[('state','in',['confirmed','in_progress','completed'])]</field><field name="context">{}</field>
+    </record>
+    <menuitem id="menu_hours_report" parent="menu_reporting" action="action_hours_report" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer" sequence="20"/>
+    <record id="action_utilization" model="ir.actions.act_window">
+        <field name="name">Instructor and Lab Utilization</field><field name="res_model">golok.vti.session</field>
+        <field name="view_mode">list,pivot,graph,form</field><field name="view_id" ref="view_report_session_list"/>
+        <field name="search_view_id" ref="view_session_search"/>
+        <field name="domain">[('state','=','completed')]</field><field name="context">{}</field>
+    </record>
+    <menuitem id="menu_utilization" parent="menu_reporting" action="action_utilization" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab,golok_vocational_training_management.group_instructor" sequence="30"/>
+    <record id="action_makeup_report" model="ir.actions.act_window">
+        <field name="name">Additional Training</field><field name="res_model">golok.vti.session</field>
+        <field name="view_mode">list,pivot,graph,form</field><field name="view_id" ref="view_report_session_list"/>
+        <field name="search_view_id" ref="view_session_search"/>
+        <field name="domain">[('kind','=','additional'),('state','in',['scheduled','in_progress','completed'])]</field><field name="context">{}</field>
+    </record>
+    <menuitem id="menu_makeup_report" parent="menu_reporting" action="action_makeup_report" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab,golok_vocational_training_management.group_instructor" sequence="40"/>
+    <record id="action_attendance_report" model="ir.actions.act_window">
+        <field name="name">Attendance Analysis</field><field name="res_model">golok.vti.attendance</field>
+        <field name="view_mode">list,pivot</field><field name="view_id" ref="view_report_attendance_list"/>
+        <field name="search_view_id" ref="view_report_attendance_search"/>
+        <field name="domain">[('session_id.state','=','completed')]</field><field name="context">{}</field>
+    </record>
+    <menuitem id="menu_attendance_report" parent="menu_reporting" action="action_attendance_report" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" sequence="50"/>
+    <record id="action_results_report" model="ir.actions.act_window">
+        <field name="name">Results and Eligibility</field><field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list,form</field><field name="view_id" ref="view_report_enrollment_list"/>
+        <field name="search_view_id" ref="view_report_enrollment_search"/>
+        <field name="domain">[('state','in',['confirmed','in_progress','completed'])]</field><field name="context">{}</field>
+    </record>
+    <menuitem id="menu_results_report" parent="menu_reporting" action="action_results_report" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer" sequence="60"/>
+    <record id="action_finance_report" model="ir.actions.act_window">
+        <field name="name">Fees by Currency</field><field name="res_model">golok.vti.fee</field>
+        <field name="view_mode">list,form</field><field name="view_id" ref="view_report_fee_list"/>
+        <field name="search_view_id" ref="view_report_fee_search"/>
+        <field name="domain">[]</field><field name="context">{'search_default_currency':1}</field>
+    </record>
+    <menuitem id="menu_finance_report" parent="menu_reporting" action="action_finance_report" groups="golok_vocational_training_management.group_accountant" sequence="70"/>
+    <menuitem id="menu_eligibility_report" parent="menu_reporting" action="action_eligibility" sequence="80" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_certificate"/>
+    <menuitem id="menu_certificate_report" parent="menu_reporting" action="action_certificates" sequence="90" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_certificate"/>
+    <record id="report_progress" model="ir.actions.report">
+        <field name="name">Training Progress</field><field name="model">golok.vti.enrollment</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">golok_vocational_training_management.training_progress</field>
+        <field name="binding_model_id" ref="model_golok_vti_enrollment"/>
+        <field name="group_ids" eval="[(6,0,[ref('group_manager'),ref('group_admin'),ref('group_coordinator'),ref('group_viewer')])]"/>
+    </record>
+    <template id="training_progress">
+        <html><head><meta charset="utf-8"/></head><body><main>
+            <div class="article" t-foreach="docs" t-as="o" data-oe-model="golok.vti.enrollment" t-att-data-oe-id="o.id">
+                <div class="page" style="font-family:Arial,sans-serif;color:#15334b;padding:24px;word-wrap:break-word">
+                    <h3 style="color:#086b63" t-out="o.batch_id.institute_id.name"/>
+                    <h1>Training Progress</h1>
+                    <h2 t-out="o.student_id.name"/>
+                    <p><span t-out="o.student_id.code"/> · <span t-out="o.name"/> · <span t-field="o.state"/></p>
+                    <h3 t-out="o.course_title"/>
+                    <p><span t-out="o.report_trade_id.name"/> · <span t-out="o.batch_id.name"/> · <span t-out="o.report_year_id.name"/></p>
+                    <table class="table" style="width:100%;text-align:left">
+                        <thead style="background:#15334b;color:white"><tr><th>Hours</th><th>Required</th><th>Completed</th><th>Remaining</th></tr></thead>
+                        <tbody>
+                            <tr><td>Practical</td><td><span t-out="'%d:%02d' % (o.practical_minutes // 60, o.practical_minutes % 60)"/></td><td><span t-out="'%d:%02d' % (o.practical_done // 60, o.practical_done % 60)"/></td><td><span t-out="'%d:%02d' % (o.practical_remaining // 60, o.practical_remaining % 60)"/></td></tr>
+                            <tr><td>Theory</td><td><span t-out="'%d:%02d' % (o.theory_minutes // 60, o.theory_minutes % 60)"/></td><td><span t-out="'%d:%02d' % (o.theory_done // 60, o.theory_done % 60)"/></td><td><span t-out="'%d:%02d' % (o.theory_remaining // 60, o.theory_remaining % 60)"/></td></tr>
+                        </tbody>
+                    </table>
+                    <p>Time is shown as hours and minutes. Only completed sessions earn credit.</p>
+                    <h3 style="color:#086b63">Completed sessions</h3>
+                    <table class="table" style="width:100%;table-layout:fixed">
+                        <thead><tr><th style="width:20%">Date</th><th style="width:40%">Topic</th><th>Status</th><th>Minutes</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="o.attendance_ids.filtered(lambda a: a.state == 'completed').sorted(lambda a: a.session_id.actual_start)" t-as="a">
+                                <td t-out="context_timestamp(a.session_id.actual_start).date()"/>
+                                <td style="word-wrap:break-word" t-out="a.session_id.name"/>
+                                <td><span t-field="a.status"/></td><td t-out="a.credited_minutes"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main></body></html>
+    </template>
+    <record id="report_fee_summary" model="ir.actions.report">
+        <field name="name">Fees by Currency</field><field name="model">golok.vti.fee</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">golok_vocational_training_management.fee_summary</field>
+    </record>
+    <template id="fee_summary">
+        <t t-call="web.html_container">
+            <div class="article"><div class="page">
+                <h2>Fees by Currency</h2>
+                <p>Selected fee plans · <span t-out="len(docs)"/></p>
+                <table class="table">
+                    <thead><tr><th>Currency</th><th>Agreed</th><th>Unbilled</th><th>Paid</th><th>Credits</th><th>Residual</th><th>Due</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="totals" t-as="row">
+                            <td t-out="row[0].name"/>
+                            <td t-foreach="row[1].values()" t-as="amount" t-out="row[0].format(amount)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </t>
+    </template>
+</odoo>

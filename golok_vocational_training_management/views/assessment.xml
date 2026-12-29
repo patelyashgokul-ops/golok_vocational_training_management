@@ -143,12 +143,12 @@
     <template id="marksheet">
         <html><head><meta charset="utf-8"/></head><body><main>
             <div t-foreach="docs" t-as="o" class="article" data-oe-model="golok.vti.enrollment" t-att-data-oe-id="o.id">
-                <div class="page" style="font-family:Arial,sans-serif;color:#17364b;padding:30px">
+                <div class="page" style="word-wrap:break-word;font-family:Arial,sans-serif;color:#17364b;padding:30px">
                     <h3 style="color:#087870" t-out="o.batch_id.institute_id.name"/>
                     <h1>Student Marksheet</h1>
                     <h2 t-out="o.student_id.name"/>
                     <p><span t-out="o.name"/> · <span t-out="o.course_title"/> · <span t-out="o.batch_id.code"/></p>
-                    <table style="width:100%;text-align:left;border-collapse:collapse" cellpadding="10">
+                    <table style="width:100%;table-layout:fixed;text-align:left;border-collapse:collapse" cellpadding="10">
                         <thead style="background:#17364b;color:white"><tr>
                             <th>Assessment</th><th>Required</th><th>Maximum</th><th>Pass mark</th><th>Score</th><th>Result</th>
                         </tr></thead>

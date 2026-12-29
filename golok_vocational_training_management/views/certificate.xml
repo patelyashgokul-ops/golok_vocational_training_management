@@ -104,7 +104,7 @@
     <template id="certificate_document">
         <html><head><meta charset="utf-8"/></head><body><main>
             <div t-foreach="docs" t-as="o" class="article" data-oe-model="golok.vti.certificate" t-att-data-oe-id="o.id">
-                <div class="page" style="text-align:center;color:#123248;border:7px solid #123248;padding:7px;font-family:Arial,sans-serif">
+                <div class="page" style="word-wrap:break-word;text-align:center;color:#123248;border:7px solid #123248;padding:7px;font-family:Arial,sans-serif">
                     <div style="border:2px solid #bc9350;padding:34px 48px">
                         <div t-if="o.state == 'cancelled'" style="background:#a22222;color:white;padding:8px;font-size:28px;font-weight:bold">CANCELLED</div>
                         <img t-if="o._has_logo()" t-att-src="image_data_uri(o.logo)" style="max-height:60px;max-width:200px" alt="Institute"/>
