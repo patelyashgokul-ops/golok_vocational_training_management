@@ -17,11 +17,14 @@ class Resource(models.AbstractModel):
         if not self:
             return
         self.check_access("read")
-        self.lock_for_update()
+        # Allow the FK check of another block to complete, so its own lock
+        # attempt can fail fast instead of waiting at INSERT.
+        self.lock_for_update(allow_referencing=True)
         # A row lock alone cannot refresh a repeatable-read snapshot. Create a
         # new row version so a stale competing transaction must retry.
         self.env.cr.execute(SQL(
-            "UPDATE %s SET id = id WHERE id IN %s", SQL.identifier(self._table), tuple(self.ids),
+            "UPDATE %s SET write_date = write_date WHERE id IN %s",
+            SQL.identifier(self._table), tuple(self.ids),
         ))
 
     def _check_active(self):

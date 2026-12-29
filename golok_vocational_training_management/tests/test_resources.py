@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase
@@ -171,6 +173,17 @@ class TestResources(TransactionCase):
             self.blocks.create(dict(self.window, instructor_id=foreign.id))
         with self.assertRaises(AccessError):
             self.as_role(foreign, "coordinator").read(["name"])
+
+    def test_booking_guard_propagates_conflict(self):
+        # No session model yet. Verify the extension point aborts the write.
+        for field, resource in (("lab_id", self.lab), ("instructor_id", self.teacher)):
+            vals = dict(self.window, **{field: resource.id})
+            with patch.object(type(resource), "_check_bookings",
+                              side_effect=ValidationError("Booking conflict")) as guard:
+                with self.assertRaisesRegex(ValidationError, "Booking conflict"):
+                    self.blocks.create(vals)
+                guard.assert_called_once()
+            self.assertFalse(self.blocks.search([(field, "=", resource.id)]))
 
     def test_t148_foreign_lab(self):
         lab = self.lab.with_company(self.b).create({"name": "Lab B", "capacity": 8})
