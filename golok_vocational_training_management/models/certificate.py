@@ -19,7 +19,7 @@ class Institute(models.Model):
 class Enrollment(models.Model):
     _inherit = "golok.vti.enrollment"
 
-    candidate_name = fields.Char(related="student_id.name", string="Student", groups=REVIEWERS)
+    candidate_name = fields.Char(related="student_id.name", string="Candidate", groups=REVIEWERS)
     certificate_ids = fields.One2many("golok.vti.certificate", "enrollment_id", readonly=True, groups=REVIEWERS)
     clearance = fields.Selection([("optional", "Not required"), ("clear", "Cleared"), ("due", "Outstanding")],
                                  compute="_compute_eligibility", groups=REVIEWERS)
@@ -84,7 +84,7 @@ class Enrollment(models.Model):
             enrollment.lock_for_update()
             # Version the row to make stale, overlapping repeatable-read requests retry.
             self.env.cr.execute("UPDATE golok_vti_enrollment SET write_date = write_date WHERE id = %s", [self.id])
-            if enrollment.policy.get("require_fee_clearance"):
+            if (enrollment.policy or {}).get("require_fee_clearance"):
                 plan = enrollment.fee_plan_ids
                 plan.lock_for_update()
                 plan.invoice_id.lock_for_update()

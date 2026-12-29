@@ -6,7 +6,7 @@ from odoo import Command, fields
 MODULE = "golok_vocational_training_management"
 
 
-def billing_fixture(env, currency="INR"):
+def billing_fixture(env, currency="INR", *, certificate=False):
     tag = uuid4().hex[:10]
     cur = env.ref("base." + currency)
     cur.active = True
@@ -31,7 +31,16 @@ def billing_fixture(env, currency="INR"):
         "fee_component_ids": [Command.create({"name": name, "amount": amount}) for name, amount in
                               [("Admission", 2000), ("Training", 12000), ("Exam", 1000)]],
     })
-    year = db["golok.vti.year"].create({"name": "2027", "date_start": "2027-01-01", "date_end": "2027-12-31"})
+    if certificate:
+        course.institute_id.write({"require_fee_clearance": True, "certificate_signatory": "Meera Shah",
+                                   "certificate_title": "Principal", "name": "Golok Training Institute"})
+        course.write({"theory_minutes": 1200, "requirement_ids": [
+            Command.create({"name": kind.title(), "kind": kind, "max_marks": maximum, "pass_marks": cutoff})
+            for kind, maximum, cutoff in [("theory", 100, 40), ("practical", 100, 40), ("internal", 50, 20)]
+        ]})
+    year_no = 2026 if certificate else 2027
+    year = db["golok.vti.year"].create({"name": str(year_no), "date_start": f"{year_no}-01-01",
+                                        "date_end": f"{year_no}-12-31"})
     batch = db["golok.vti.batch"].create({
         "name": "Electrician " + tag, "course_id": course.id, "year_id": year.id, "capacity": 10,
         "date_start": year.date_start, "date_end": year.date_end,

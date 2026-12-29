@@ -4,7 +4,7 @@
         <field name="model">golok.vti.enrollment</field>
         <field name="priority">80</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0" delete="0" decoration-success="eligible">
+            <list create="0" edit="0" delete="0">
                 <field name="name"/><field name="candidate_name"/><field name="course_title"/>
                 <field name="state"/><field name="practical_remaining"/><field name="theory_remaining"/>
                 <field name="clearance" widget="badge"/><field name="eligible"/><field name="blocking_reasons"/>
