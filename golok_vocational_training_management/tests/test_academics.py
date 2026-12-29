@@ -163,16 +163,32 @@ class TestAcademics(TransactionCase):
         with self.assertRaises(UserError):
             both.create(dict(self.course_values, trade_id=other_trade.id))
         other = both.with_company(self.b).create(dict(self.course_values, trade_id=other_trade.id))
+        other.with_company(self.a).write({
+            "curriculum_ids": [Command.create({"name": "Wiring", "kind": "practical"})],
+        })
+        self.assertEqual(other.curriculum_ids.company_id, self.b)
         for suffix in ("curriculum", "requirement"):
             model = both.env[f"golok.vti.{suffix}"]
             vals = {"name": "Other", "kind": "theory", "course_id": other.id}
             with self.assertRaises(UserError):
-                model.create(vals)
+                model.create(dict(vals, company_id=self.a.id))
             item = model.with_company(self.b).create(vals)
             with self.assertRaises(AccessError):
                 self.env[item._name].with_user(self.coordinator).browse(item.id).read(["name"])
         with self.assertRaises(AccessError):
             self.course_model.with_user(self.coordinator).browse(other.id).read(["name"])
+
+    def test_invalid_fee_product(self):
+        product = self.env["product.template"].create({"name": "Tools", "type": "consu"})
+        with self.assertRaises(ValidationError):
+            self.course.write({"fee_product_tmpl_id": product.id})
+        foreign = self.env["product.template"].create({
+            "name": "External service", "type": "service", "company_id": self.b.id,
+        })
+        with self.assertRaises(UserError):
+            self.course.with_context(allowed_company_ids=[self.a.id, self.b.id]).write({
+                "fee_product_tmpl_id": foreign.id,
+            })
 
     def test_role_access_and_views(self):
         for suffix in ACADEMICS:

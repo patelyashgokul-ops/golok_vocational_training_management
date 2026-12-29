@@ -115,6 +115,18 @@ class CourseItem(models.AbstractModel):
     description = fields.Text()
     mandatory = fields.Boolean(default=True)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Inline rows can belong to a course outside the user's current company.
+        self.check_access("create")
+        prepared = []
+        for vals in vals_list:
+            if "company_id" not in vals and vals.get("course_id"):
+                course = self.env["golok.vti.course"].browse(vals["course_id"])
+                vals = dict(vals, company_id=course.company_id.id)
+            prepared.append(vals)
+        return super().create(prepared)
+
     @api.constrains("course_id")
     def _check_course(self):
         self.mapped("course_id")._check_available()
