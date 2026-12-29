@@ -85,7 +85,7 @@ class Fee(models.Model):
     enrollment_id = fields.Many2one("golok.vti.enrollment", ondelete="restrict", required=True, groups=FEE_GROUPS)
     company_id = fields.Many2one(related="enrollment_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="enrollment_id.currency_id", store=True)
-    reference = fields.Char(string="Enrollment", related="enrollment_id.name", store=True)
+    reference = fields.Char(string="Enrollment Reference", related="enrollment_id.name", store=True)
     course_title = fields.Char(related="enrollment_id.course_title", store=True)
     partner_id = fields.Many2one(related="enrollment_id.student_id.partner_id", store=True)
     base_fee = fields.Monetary(string="Original Fee", related="enrollment_id.fee", store=True,
