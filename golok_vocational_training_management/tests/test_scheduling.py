@@ -8,7 +8,7 @@ from odoo.tests.common import new_test_user
 from .test_resources import MODULE, ResourceCase
 
 
-class TestScheduling(ResourceCase):
+class SchedulingCase(ResourceCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -51,6 +51,8 @@ class TestScheduling(ResourceCase):
         record.action_schedule()
         return record
 
+
+class TestScheduling(SchedulingCase):
     def test_t19_instructor(self):
         self.book()
         with self.assertRaisesRegex(ValidationError, "instructor"):
@@ -88,6 +90,7 @@ class TestScheduling(ResourceCase):
         with self.assertRaises(ValidationError):
             record.action_complete()
         record.write({"actual_end": self.end})
+        record.attendance_ids.write({"status": "present", "minutes": 120})
         record.action_complete()
         self.assertEqual(record.state, "completed")
         self.assertEqual(record.enrollment_ids, self.one)
@@ -156,6 +159,7 @@ class TestScheduling(ResourceCase):
         with self.assertRaises(ValidationError):
             first.write({"actual_end": self.start})
         first.write({"actual_end": self.end})
+        first.attendance_ids.write({"status": "present", "minutes": 120})
         first.action_complete()
 
     def test_t114_capacity(self):
