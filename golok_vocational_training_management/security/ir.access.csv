@@ -167,3 +167,8 @@ access_component_manager,vti.component.manager,golok.vti.fee.component,group_man
 access_component_admission,vti.component.admission,golok.vti.fee.component,group_admission,r,
 rule_fee_company,vti.fee.company,golok.vti.fee,,crud,"[('company_id','in',company_ids)]"
 access_fee_accountant,vti.fee.accountant,golok.vti.fee,group_accountant,ru,"[] if user.has_group('account.group_account_invoice') else [('id','=',0)]"
+access_enrollment_certificate,vti.enrollment.certificate,golok.vti.enrollment,group_certificate,r,"[('state','in',['confirmed','in_progress','completed'])]"
+rule_certificate_company,vti.certificate.company,golok.vti.certificate,,crud,"[('company_id','in',company_ids)]"
+access_certificate_officer,vti.certificate.officer,golok.vti.certificate,group_certificate,r,
+access_certificate_admin,vti.certificate.admin,golok.vti.certificate,group_admin,r,
+access_certificate_manager,vti.certificate.manager,golok.vti.certificate,group_manager,r,

@@ -179,7 +179,7 @@ class Fee(models.Model):
     def _receivables(self):
         return self.invoice_id.line_ids.filtered(lambda line: line.account_type == "asset_receivable")
 
-    @api.depends("agreed", "invoice_id.state", "invoice_id.amount_residual", "invoice_id.reversal_move_ids",
+    @api.depends("agreed", "invoice_id.state", "invoice_id.amount_total", "invoice_id.amount_residual", "invoice_id.reversal_move_ids",
                  "invoice_id.line_ids.matched_credit_ids", "invoice_id.line_ids.matched_debit_ids")
     def _compute_balance(self):
         for plan in self:
@@ -204,7 +204,7 @@ class Fee(models.Model):
             plan.refund_ids = refunds
             plan.paid = currency.round(paid)
             plan.credited = currency.round(credit)
-            plan.unbilled = 0 if posted else plan.agreed
+            plan.unbilled = currency.round(max(0, plan.agreed - inv.amount_total)) if posted else plan.agreed
             plan.residual = currency.round(inv.amount_residual) if posted else 0
             plan.reconciled = currency.round(inv.amount_total - inv.amount_residual) if posted else 0
             plan.due = currency.round(plan.unbilled + plan.residual)

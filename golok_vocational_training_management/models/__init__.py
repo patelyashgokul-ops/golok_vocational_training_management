@@ -6,3 +6,4 @@ from . import scheduling
 from . import attendance
 from . import assessment
 from . import billing
+from . import certificate

@@ -1,0 +1,111 @@
+<odoo>
+    <record id="view_eligibility_list" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.eligibility</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="priority">80</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-success="eligible">
+                <field name="name"/><field name="candidate_name"/><field name="course_title"/>
+                <field name="state"/><field name="practical_remaining"/><field name="theory_remaining"/>
+                <field name="clearance" widget="badge"/><field name="eligible"/><field name="blocking_reasons"/>
+                <button name="action_issue_certificate" type="object" string="Issue" groups="golok_vocational_training_management.group_certificate"
+                        invisible="not eligible" confirm="Issue a permanent numbered certificate for this enrollment?"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_certificate_list" model="ir.ui.view">
+        <field name="name">golok.vti.certificate.list</field>
+        <field name="model">golok.vti.certificate</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/><field name="reference"/><field name="student_name"/>
+                <field name="course_name"/><field name="issued_on"/><field name="issuer_name"/>
+                <button name="action_print" type="object" string="Print PDF"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_certificate_form" model="ir.ui.view">
+        <field name="name">golok.vti.certificate.form</field>
+        <field name="model">golok.vti.certificate</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" duplicate="0" delete="0">
+                <header><button name="action_print" type="object" class="btn-primary" string="Print Certificate"/></header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group string="Training">
+                            <field name="student_name"/><field name="student_code"/><field name="reference"/>
+                            <field name="trade_name"/><field name="course_name"/><field name="batch_code"/>
+                            <field name="training_start"/><field name="training_end"/>
+                            <field name="practical_minutes"/><field name="theory_minutes"/>
+                        </group>
+                        <group string="Issuance">
+                            <field name="issued_on"/><field name="issuer_name"/><field name="institute_name"/>
+                            <field name="signatory"/><field name="signatory_title"/>
+                            <field name="clearance"/><field name="result"/><field name="marks"/><field name="maximum"/>
+                            <field name="percentage"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_eligibility" model="ir.actions.act_window">
+        <field name="name">Certificate Eligibility</field>
+        <field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_eligibility_list"/>
+        <field name="domain">[('state','in',['confirmed','in_progress','completed'])]</field>
+    </record>
+    <record id="action_certificates" model="ir.actions.act_window">
+        <field name="name">Issued Certificates</field><field name="res_model">golok.vti.certificate</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_certification" parent="menu_training" name="Certification" sequence="20"
+              groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_certificate"/>
+    <menuitem id="menu_eligibility" parent="menu_certification" action="action_eligibility" sequence="10"/>
+    <menuitem id="menu_certificates" parent="menu_certification" action="action_certificates" sequence="20"/>
+    <record id="certificate_paper" model="report.paperformat">
+        <field name="name">Vocational Certificate A4</field>
+        <field name="format">A4</field><field name="orientation">Landscape</field>
+        <field name="margin_top">12</field><field name="margin_bottom">12</field>
+        <field name="margin_left">12</field><field name="margin_right">12</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="report_certificate" model="ir.actions.report">
+        <field name="name">Certificate of Completion</field>
+        <field name="model">golok.vti.certificate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">golok_vocational_training_management.certificate_document</field>
+        <field name="paperformat_id" ref="certificate_paper"/>
+    </record>
+    <template id="certificate_document">
+        <html><head><meta charset="utf-8"/></head><body><main>
+            <div t-foreach="docs" t-as="o" class="article" data-oe-model="golok.vti.certificate" t-att-data-oe-id="o.id">
+                <div class="page" style="text-align:center;color:#123248;border:7px solid #123248;padding:7px;font-family:Arial,sans-serif">
+                    <div style="border:2px solid #bc9350;padding:30px 46px">
+                        <img t-if="o.logo" t-att-src="image_data_uri(o.logo)" style="max-height:60px;max-width:200px" alt="Institute"/>
+                        <div style="font-size:22px;font-weight:bold;margin-top:8px" t-out="o.institute_name"/>
+                        <div style="letter-spacing:4px;color:#886020;margin:26px 0 18px;font-size:20px">CERTIFICATE OF COMPLETION</div>
+                        <div style="font:italic 20px Georgia,serif">This certifies that</div>
+                        <div style="font:42px Georgia,serif;color:#00665f;margin:10px 0" t-out="o.student_name"/>
+                        <div style="font-size:17px">has successfully completed the following vocational training</div>
+                        <div style="font:bold 28px Georgia,serif;margin:14px 0" t-out="o.course_name"/>
+                        <div style="font-size:17px"><span t-out="o.trade_name"/> · <span t-out="o.training_start"/> to <span t-out="o.training_end"/></div>
+                        <div style="margin:22px 0;background:#edf4f4;padding:14px;font-size:17px">
+                            Practical <strong t-out="'%g h' % (o.practical_minutes / 60)"/> ·
+                            Theory <strong t-out="'%g h' % (o.theory_minutes / 60)"/> ·
+                            <strong t-field="o.result"/> · <span t-out="'%g/%g' % (o.marks, o.maximum)"/> (<span t-out="'%.1f' % o.percentage"/>%)
+                        </div>
+                        <table style="width:100%;font-size:15px;margin-top:33px">
+                            <tr><td style="text-align:left">Certificate <strong t-out="o.name"/><br/>
+                                Issued <span t-out="o.issued_on"/><br/>Enrollment <span t-out="o.reference"/></td>
+                                <td style="text-align:right"><strong style="border-top:1px solid #bc9350;padding-top:7px" t-out="o.signatory"/>
+                                <br/><span t-out="o.signatory_title"/></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main></body></html>
+    </template>
+</odoo>

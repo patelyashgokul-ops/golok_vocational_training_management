@@ -21,6 +21,7 @@
         "views/attendance.xml",
         "views/assessment.xml",
         "views/billing.xml",
+        "views/certificate.xml",
     ],
     "application": True,
     "installable": True,
