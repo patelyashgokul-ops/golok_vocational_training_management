@@ -158,7 +158,7 @@
                         </tbody>
                     </table>
                     <h2 style="background:#e6f4f1;padding:15px">
-                        <span t-out="'%g/%g' % (o.marks, o.maximum)"/> · <span t-out="'%.1f%%' % o.percentage"/> · <span t-field="o.result"/>
+                        <span t-out="'%g/%g' % (o.marks, o.maximum)"/> · <span t-out="'%.1f' % o.percentage"/>% · <span t-field="o.result"/>
                     </h2>
                     <p>Only approved scores count. Each required assessment must be passed separately.</p>
                 </div>

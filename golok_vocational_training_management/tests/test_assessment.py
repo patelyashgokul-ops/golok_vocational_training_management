@@ -1,3 +1,5 @@
+from lxml.html import fromstring
+
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form
@@ -103,8 +105,9 @@ class TestAssessment(AttendanceCase):
         report = self.learner.env["ir.actions.report"]
         ref = self.learner.action_marksheet()["report_name"]
         html, _ = report._render_qweb_html(ref, self.learner.ids)
-        for value in (b"199/250", b"79.6%", b"Pass"):
-            self.assertIn(value, html)
+        content = fromstring(html).text_content()
+        for value in ("199/250", "79.6%", "Pass"):
+            self.assertIn(value, content)
         pdf, kind = report.with_context(force_report_rendering=True)._render_qweb_pdf(ref, self.learner.ids)
         self.assertEqual(kind, "pdf")
         self.assertTrue(pdf.startswith(b"%PDF") and len(pdf) > 1000)
@@ -142,9 +145,11 @@ class TestAssessment(AttendanceCase):
         with self.assertRaises(ValidationError):
             row.action_attempt()
         row.write({"instructor_id": self.second.id})
-        row.action_attempt()
-        self.assertEqual(row.attempt_ids[0].batch_id, target)
-        self.assertEqual(row.attempt_ids[0].previous_id.id, attempt.id)
+        action = row.action_attempt()
+        retry = row.attempt_ids.filtered(lambda a: a.id == action["res_id"])
+        self.assertEqual(retry.batch_id, target)
+        self.assertEqual(retry.previous_id.id, attempt.id)
+        self.assertEqual(row.approved_id.batch_id, self.batch)
 
     def test_t17_training_and_batch(self):
         with self.assertRaises(AccessError):
