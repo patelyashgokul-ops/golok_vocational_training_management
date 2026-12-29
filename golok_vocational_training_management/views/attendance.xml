@@ -1,0 +1,205 @@
+<odoo>
+    <record id="view_attendance_list" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.list</field>
+        <field name="model">golok.vti.attendance</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0" decoration-warning="not status and state == 'in_progress'">
+                <field name="session_id"/>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="kind"/>
+                <field name="state" widget="badge"/>
+                <field name="actual_minutes"/>
+                <field name="status" readonly="state != 'in_progress'"/>
+                <field name="minutes" readonly="state != 'in_progress'"/>
+                <field name="credited_minutes"/>
+                <button name="action_correct" type="object" string="Correct" invisible="state != 'completed'" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_attendance" model="ir.actions.act_window">
+        <field name="name">Attendance</field>
+        <field name="res_model">golok.vti.attendance</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_session_attendance" model="ir.ui.view">
+        <field name="name">golok.vti.session.attendance</field>
+        <field name="model">golok.vti.session</field>
+        <field name="inherit_id" ref="view_session_form"/>
+        <field name="arch" type="xml">
+            <button name="action_start" position="attributes">
+                <attribute name="groups">golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_instructor</attribute>
+            </button>
+            <button name="action_complete" position="attributes">
+                <attribute name="groups">golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_instructor</attribute>
+            </button>
+            <button name="action_complete" position="before">
+                <button type="object" name="action_attendance" string="Attendance" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_instructor,golok_vocational_training_management.group_viewer"
+                        invisible="state not in ('in_progress','completed')"/>
+            </button>
+            <field name="actual_end" position="after">
+                <field name="actual_minutes" invisible="not actual_end"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_correction_form" model="ir.ui.view">
+        <field name="name">golok.vti.correction.wizard.form</field>
+        <field name="model">golok.vti.correction.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="line_id" force_save="1"/>
+                    <field name="status"/>
+                    <field name="minutes"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button type="object" name="action_apply" string="Save Correction" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_attendance_audit" model="ir.ui.view">
+        <field name="name">golok.vti.attendance.audit.list</field>
+        <field name="model">golok.vti.attendance.audit</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="create_date"/>
+                <field name="session_id"/>
+                <field name="line_id"/>
+                <field name="actor_id"/>
+                <field name="old_status"/>
+                <field name="old_minutes"/>
+                <field name="new_status"/>
+                <field name="new_minutes"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_attendance_audit" model="ir.actions.act_window">
+        <field name="name">Attendance Corrections</field>
+        <field name="res_model">golok.vti.attendance.audit</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_additional_form" model="ir.ui.view">
+        <field name="name">golok.vti.additional.wizard.form</field>
+        <field name="model">golok.vti.additional.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="company_id" invisible="1"/>
+                        <field name="batch_id" force_save="1"/>
+                        <field name="topic"/>
+                        <field name="instructor_id" options="{'no_create': True}" domain="[('batch_ids','in',[batch_id])]"/>
+                        <field name="lab_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="planned_start"/>
+                        <field name="planned_end"/>
+                    </group>
+                </group>
+                <field name="enrollment_ids" options="{'no_create': True}"
+                       domain="[('batch_id','=',batch_id),('state','in',['confirmed','in_progress']),('practical_remaining','&gt;',0)]">
+                    <list>
+                        <field name="student_id"/>
+                        <field name="practical_minutes"/>
+                        <field name="practical_done"/>
+                        <field name="practical_remaining"/>
+                    </list>
+                </field>
+                <footer>
+                    <button type="object" name="action_schedule" string="Schedule" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_progress_list" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.progress.list</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <header>
+                    <button name="action_additional" string="Schedule Additional Training" type="object" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"/>
+                </header>
+                <field name="student_id"/>
+                <field name="batch_id"/>
+                <field name="course_title"/>
+                <field name="theory_hours" widget="float_time"/>
+                <field name="theory_remaining"/>
+                <field name="practical_minutes" string="Required Practical (min)"/>
+                <field name="practical_hours" widget="float_time"/>
+                <field name="practical_remaining" decoration-warning="practical_remaining &gt; 0"/>
+                <field name="practical_done" optional="hide"/>
+                <field name="theory_done" optional="hide"/>
+                <button name="action_additional" string="Makeup" type="object" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator" invisible="not practical_remaining"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_enrollment_progress" model="ir.ui.view">
+        <field name="name">golok.vti.enrollment.progress.form</field>
+        <field name="model">golok.vti.enrollment</field>
+        <field name="inherit_id" ref="view_enrollment_form"/>
+        <field name="arch" type="xml">
+            <page name="terms" position="before">
+                <page name="progress" string="Training Progress" invisible="not confirmed_at">
+                    <group>
+                        <group string="Theory">
+                            <field name="theory_hours" widget="float_time"/>
+                            <field name="theory_done"/>
+                            <field name="theory_remaining"/>
+                        </group>
+                        <group string="Practical">
+                            <field name="practical_hours" widget="float_time"/>
+                            <field name="practical_done"/>
+                            <field name="practical_remaining"/>
+                        </group>
+                    </group>
+                    <button type="object" name="action_additional" string="Schedule Additional Training" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator"
+                            invisible="not practical_remaining or state not in ('confirmed','in_progress')"/>
+                    <field name="attendance_ids" groups="golok_vocational_training_management.group_admin,golok_vocational_training_management.group_manager,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer" readonly="1">
+                        <list>
+                            <field name="session_id"/>
+                            <field name="kind"/>
+                            <field name="status"/>
+                            <field name="minutes"/>
+                            <field name="credited_minutes"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+    <record id="view_teaching_hours" model="ir.ui.view">
+        <field name="name">golok.vti.instructor.teaching.form</field>
+        <field name="model">golok.vti.instructor</field>
+        <field name="inherit_id" ref="view_instructor_form"/>
+        <field name="arch" type="xml">
+            <field name="specialization" position="after">
+                <field name="teaching_hours" widget="float_time"/>
+                <field name="teaching_minutes"/>
+            </field>
+        </field>
+    </record>
+    <record id="action_progress" model="ir.actions.act_window">
+        <field name="name">Training Progress</field>
+        <field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_progress_list"/>
+        <field name="domain">[('state','in',['confirmed','in_progress'])]</field>
+    </record>
+    <record id="action_incomplete" model="ir.actions.act_window">
+        <field name="name">Incomplete Training</field>
+        <field name="res_model">golok.vti.enrollment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_progress_list"/>
+        <field name="domain">[('state','in',['confirmed','in_progress']),'|',('theory_remaining','&gt;',0),('practical_remaining','&gt;',0)]</field>
+    </record>
+    <menuitem id="menu_attendance" parent="menu_training_operations" action="action_attendance" sequence="20"/>
+    <menuitem id="menu_progress" parent="menu_training_operations" action="action_progress" sequence="30"/>
+    <menuitem id="menu_incomplete" parent="menu_training_operations" action="action_incomplete" sequence="40"/>
+    <menuitem id="menu_attendance_audit" parent="menu_training_operations" action="action_attendance_audit" sequence="50"/>
+</odoo>
