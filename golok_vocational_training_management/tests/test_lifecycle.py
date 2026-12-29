@@ -122,6 +122,8 @@ class TestLifecycle(TransactionCase):
         self.assertIn("minimum_attendance", str(institute.sudo().message_ids[0].body))
 
     def test_t65_repeated_scheduler(self):
+        manual = self.e.activity_schedule(MODULE + ".activity_hours", user_id=self.manager.id,
+                                          summary="Manual review", automated=False)
         for _ in range(2):
             self.e._cron_training_reminders()
         for key in ("hours", "results"):
@@ -131,6 +133,7 @@ class TestLifecycle(TransactionCase):
         self.issue()
         self.e._sync_reminders()
         self.assertFalse(self.activities("hours") or self.activities("results") or self.activities("review"))
+        self.assertTrue(manual.exists())
 
     def test_t178_reversal(self):
         cert = self.issue()

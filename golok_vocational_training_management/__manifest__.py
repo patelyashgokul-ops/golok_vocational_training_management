@@ -9,6 +9,7 @@
     "price": 149.0,
     "currency": "USD",
     "depends": ["base", "web", "mail", "account", "product"],
+    "external_dependencies": {"python": ["qrcode"]},
     "data": [
         "security/groups.xml",
         "security/ir.access.csv",
