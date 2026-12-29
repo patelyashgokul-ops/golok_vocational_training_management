@@ -139,6 +139,58 @@ class TestLifecycle(TransactionCase):
         self.assertFalse(self.activities("hours") or self.activities("results") or self.activities("review"))
         self.assertTrue(manual.exists())
 
+    def test_t137_t138_t139_t141_t144_t187_scoped_records(self):
+        cert = self.issue()
+        company = self.e.company_id
+        other = self.env["res.company"].create({"name": "Separate training company"})
+        attempt = self.e.assessment_ids.sorted("id")[0].approved_id
+        self.assertEqual(attempt.approved_by, self.j.users["exam"])
+        self.assertEqual(attempt.state, "approved")
+        accountant = self.j.plan.env.user
+        with self.assertRaises(AccessError):
+            attempt.with_user(accountant).write({"score": 99})
+        with self.assertRaises(AccessError):
+            attempt.with_user(accountant).action_approve()
+        self.assertEqual(attempt.score, 72)
+        self.assertEqual(self.view.clearance, "clear")
+        self.assertNotIn("15000", str(self.view.read(["clearance", "blocking_reasons"])))
+        report = self.j.plan.action_statement()["report_name"]
+        certificate = cert.action_print()["report_name"]
+        for role in ("lab", "admission", "viewer"):
+            user = self.j.db["res.users"].create({
+                "name": role, "login": "integrity_" + role, "company_id": company.id,
+                "company_ids": [Command.set(company.ids)],
+                "group_ids": [Command.set([self.env.ref(MODULE + ".group_" + role).id])],
+            })
+            with self.assertRaises(AccessError):
+                self.j.plan.with_user(user).read(["due"])
+            for ref, rows in ((report, self.j.plan), (certificate, cert)):
+                with self.assertRaises(AccessError):
+                    self.j.db["ir.actions.report"].with_user(user)._render_qweb_html(ref, rows.ids)
+        for user in (self.manager, accountant, self.j.users["coordinator"], self.j.users["certificate"]):
+            user.sudo().write({"company_ids": [Command.link(other.id)]})
+        managed = cert.with_user(self.manager)
+        cancel = managed.env["golok.vti.cancel.certificate"].create({
+            "certificate_id": cert.id, "reason": "Company switch",
+        })
+        row = attempt.assessment_id.with_user(self.j.users["coordinator"])
+        revise = row.env["golok.vti.result.correction"].create({
+            "assessment_id": row.id, "previous_id": attempt.id, "reason": "Check score",
+        })
+        for wizard in (cancel, revise):
+            restricted = wizard.with_context(allowed_company_ids=other.ids)
+            with self.assertRaises(AccessError):
+                restricted.read(["reason"])
+            with self.assertRaises(AccessError):
+                restricted.action_apply()
+        for ref, rows in ((report, self.j.plan), (certificate, cert)):
+            switched = rows.with_context(allowed_company_ids=other.ids)
+            self.assertFalse(switched.search([("id", "in", rows.ids)]))
+            with self.assertRaises(AccessError):
+                switched.env["ir.actions.report"]._render_qweb_html(ref, rows.ids)
+        self.assertEqual(cert.state, "issued")
+        self.assertEqual(row.approved_id, attempt)
+
     def test_t178_reversal(self):
         cert = self.issue()
         reference = (cert.name, cert.clearance, cert.qr_reference, cert.issued_on)
