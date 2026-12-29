@@ -94,6 +94,7 @@
                 <field name="instructor_id"/>
                 <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
                 <field name="student_ids"/>
+                <filter name="bookings" string="Reservations" domain="[('state','in',['scheduled','in_progress','completed'])]"/>
                 <filter name="current" string="Scheduled or Running" domain="[('state','in',['scheduled','in_progress'])]"/>
                 <filter name="drafts" string="Drafts" domain="[('state','=','draft')]"/>
                 <filter name="completed" string="Completed" domain="[('state','=','completed')]"/>
@@ -114,6 +115,7 @@
         <field name="name">Training Sessions</field>
         <field name="res_model">golok.vti.session</field>
         <field name="view_mode">calendar,list,form</field>
+        <field name="context">{'search_default_bookings': 1}</field>
         <field name="search_view_id" ref="view_session_search"/>
     </record>
     <menuitem id="menu_training_operations" parent="menu_training" name="Training" sequence="15"/>
