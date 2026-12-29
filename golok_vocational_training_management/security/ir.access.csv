@@ -100,3 +100,27 @@ access_batch_coordinator,vti.batch.coordinator,golok.vti.batch,group_coordinator
 access_batch_viewer,vti.batch.viewer,golok.vti.batch,group_viewer,r,""
 access_batch_instructor,vti.batch.instructor,golok.vti.batch,group_instructor,r,"[('instructor_ids.user_id','=',user.id)]"
 access_batch_admission,vti.batch.admission,golok.vti.batch,group_admission,r,""
+rule_student_company,vti.student.company,golok.vti.student,,crud,"[('company_id', 'in', company_ids)]"
+access_student_admin,vti.student.admin,golok.vti.student,group_admin,cru,
+access_student_manager,vti.student.manager,golok.vti.student,group_manager,cru,
+access_student_admission,vti.student.admission,golok.vti.student,group_admission,cru,
+access_student_coordinator,vti.student.coordinator,golok.vti.student,group_coordinator,r,
+access_student_viewer,vti.student.viewer,golok.vti.student,group_viewer,r,
+rule_document_company,vti.document.company,golok.vti.document,,crud,"[('company_id', 'in', company_ids)]"
+access_document_admin,vti.document.admin,golok.vti.document,group_admin,cru,
+access_document_manager,vti.document.manager,golok.vti.document,group_manager,cru,
+access_document_admission,vti.document.admission,golok.vti.document,group_admission,cru,
+rule_enrollment_company,vti.enrollment.company,golok.vti.enrollment,,crud,"[('company_id', 'in', company_ids)]"
+access_enrollment_admin,vti.enrollment.admin,golok.vti.enrollment,group_admin,cru,
+access_enrollment_manager,vti.enrollment.manager,golok.vti.enrollment,group_manager,cru,
+access_enrollment_admission,vti.enrollment.admission,golok.vti.enrollment,group_admission,cru,
+access_enrollment_coordinator,vti.enrollment.coordinator,golok.vti.enrollment,group_coordinator,r,
+access_enrollment_viewer,vti.enrollment.viewer,golok.vti.enrollment,group_viewer,r,
+rule_history_company,vti.history.company,golok.vti.history,,crud,"[('company_id', 'in', company_ids)]"
+access_history_admin,vti.history.admin,golok.vti.history,group_admin,r,
+access_history_manager,vti.history.manager,golok.vti.history,group_manager,r,
+access_history_admission,vti.history.admission,golok.vti.history,group_admission,r,
+access_history_coordinator,vti.history.coordinator,golok.vti.history,group_coordinator,r,
+access_history_viewer,vti.history.viewer,golok.vti.history,group_viewer,r,
+rule_transfer_wizard_company,vti.transfer_wizard.company,golok.vti.transfer.wizard,,crud,"[('company_id', 'in', company_ids)]"
+access_transfer_wizard_admin,vti.transfer_wizard.admin,golok.vti.transfer.wizard,group_admin,crud,
