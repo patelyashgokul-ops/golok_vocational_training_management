@@ -24,6 +24,7 @@
         "views/billing.xml",
         "views/certificate.xml",
         "views/audit.xml",
+        "views/reporting.xml",
         "data/reminders.xml",
     ],
     "application": True,

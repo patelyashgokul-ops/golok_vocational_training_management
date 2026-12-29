@@ -8,3 +8,4 @@ from . import assessment
 from . import billing
 from . import certificate
 from . import audit
+from . import reporting
