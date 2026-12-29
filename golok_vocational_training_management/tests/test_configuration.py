@@ -3,10 +3,11 @@ from threading import Barrier
 
 from psycopg2.errors import UniqueViolation
 
-from odoo import Command, api, sql_db
+from odoo import Command, sql_db
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase
 from odoo.tests.common import new_test_user
+from odoo.tools import mute_logger
 
 
 MODULE = "golok_vocational_training_management"
@@ -27,6 +28,7 @@ class TestConfiguration(TransactionCase):
             companies = cls.a | cls.b if role == "admin" else cls.a
             cls.users[role] = new_test_user(
                 cls.env, login=f"vt_test_{role}", groups=groups,
+                context={"no_reset_password": True},
                 company_id=cls.a.id, company_ids=[Command.set(companies.ids)],
             )
         cls.institutes = {}
@@ -43,7 +45,7 @@ class TestConfiguration(TransactionCase):
     def test_t01_institute(self):
         self.assertEqual(self.main.company_id, self.a)
         self.assertEqual(self.other.company_id, self.b)
-        with self.assertRaises(UniqueViolation):
+        with self.assertRaises(UniqueViolation), mute_logger("odoo.sql_db"):
             self.model("institute").create({"name": "Second"})
         with self.assertRaises(ValidationError):
             self.main.with_user(self.users["admin"]).write({"company_id": self.b.id})
@@ -86,7 +88,7 @@ class TestConfiguration(TransactionCase):
         self.assertTrue(first.code.startswith(f"{self.a.id}-DEP-"))
         first.write({"code": " abc "})
         self.assertEqual(first.code, "ABC")
-        with self.assertRaises(UniqueViolation):
+        with self.assertRaises(UniqueViolation), mute_logger("odoo.sql_db"):
             departments.create({"name": "Collision", "code": "abc"})
         with self.assertRaises(ValidationError):
             second.write({"code": " "})
@@ -166,15 +168,20 @@ class TestConfiguration(TransactionCase):
     def test_t69_concurrent_numbers(self):
         # Use independent connections. Only read committed sequence definitions.
         # PostgreSQL standard sequences allocate numbers even on rollback.
-        dbname, uid, company = self.env.cr.dbname, self.env.uid, self.a.id
+        sequence = self.env.ref(f"{MODULE}.sequence_department")
+        self.assertEqual(sequence.implementation, "standard")
+        dbname = self.env.cr.dbname
+        # Odoo holds the registry lock while running post-install tests. Use
+        # the same PostgreSQL allocator as ir.sequence._next_do in each worker.
+        sequence_name = f"ir_sequence_{sequence.id:03d}"
         barrier = Barrier(2, timeout=20)
 
         def allocate():
             cr = sql_db.db_connect(dbname).cursor()
             try:
-                env = api.Environment(cr, uid, {"allowed_company_ids": [company]})
                 barrier.wait()
-                return env["ir.sequence"].next_by_code("golok.vti.department")
+                cr.execute("SELECT nextval(%s)", [sequence_name])
+                return cr.fetchone()[0]
             finally:
                 cr.rollback()
                 cr.close()
