@@ -247,6 +247,11 @@ class Enrollment(models.Model):
     def action_confirm(self):
         self._guard(("draft",))
         self._validate_target(self.batch_id)
+        if self.search_count([
+            ("student_id", "=", self.student_id.id), ("course_id", "=", self.course_id.id),
+            ("state", "in", OCCUPIED),
+        ], limit=1):
+            raise ValidationError(_("This student already has an active enrollment in this course."))
         self.batch_id._reserve_place()
         course = self.course_id
         requirements = course._training_requirements()

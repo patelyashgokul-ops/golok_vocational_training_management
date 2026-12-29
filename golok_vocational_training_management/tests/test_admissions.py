@@ -291,8 +291,13 @@ class TestEnrollment(TransactionCase):
         first = self.draft()
         second = self.draft(batch=self.target)
         first.action_confirm()
-        with self.assertRaises(UniqueViolation), mute_logger("odoo.sql_db"):
+        with self.assertRaisesRegex(ValidationError, "active enrollment"):
             second.action_confirm()
+        # Simulate a competing writer that passed the pre-check before the first commit.
+        with self.assertRaises(UniqueViolation), mute_logger("odoo.sql_db"):
+            self.env.cr.execute(
+                "UPDATE golok_vti_enrollment SET state = 'confirmed' WHERE id = %s", [second.id],
+            )
         self.assertEqual(self.target.occupied_places, 0)
         first.action_cancel()
         second.action_confirm()
