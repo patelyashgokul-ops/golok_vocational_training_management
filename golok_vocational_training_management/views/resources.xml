@@ -1,0 +1,354 @@
+<odoo>
+    <menuitem id="menu_resources" parent="menu_training" name="Resources" sequence="20"/>
+    <record id="view_instructor_list" model="ir.ui.view">
+        <field name="name">golok.vti.instructor.list</field>
+        <field name="model">golok.vti.instructor</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="qualification"/>
+                <field name="specialization"/>
+                <field name="trade_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_instructor_form" model="ir.ui.view">
+        <field name="name">golok.vti.instructor.form</field>
+        <field name="model">golok.vti.instructor</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_blocks" type="object" class="oe_stat_button" icon="fa-calendar" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor">
+                            <field name="block_count" widget="statinfo" string="Availability"/>
+                        </button>
+                        <button name="action_batches" type="object" class="oe_stat_button" icon="fa-graduation-cap" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor">
+                            <field name="batch_count" widget="statinfo" string="Batches"/>
+                        </button>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="institute_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="user_id" options="{'no_create': True}"/>
+                            <field name="qualification"/>
+                            <field name="specialization"/>
+                            <field name="trade_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_instructor_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.instructor.kanban</field>
+        <field name="model">golok.vti.instructor</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="qualification"/></div>
+                        <div><field name="specialization"/></div>
+                        <div><field name="trade_ids" widget="many2many_tags"/></div>
+                        <field name="company_id" groups="base.group_multi_company" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_instructor_search" model="ir.ui.view">
+        <field name="name">golok.vti.instructor.search</field>
+        <field name="model">golok.vti.instructor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="user_id"/>
+                <field name="trade_ids" widget="many2many_tags"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_instructor" model="ir.actions.act_window">
+        <field name="name">Instructors</field>
+        <field name="res_model">golok.vti.instructor</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_instructor_search"/>
+    </record>
+    <menuitem id="menu_instructor" parent="menu_resources" action="action_instructor" sequence="10"/>
+    <record id="view_lab_list" model="ir.ui.view">
+        <field name="name">golok.vti.lab.list</field>
+        <field name="model">golok.vti.lab</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="capacity"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_lab_form" model="ir.ui.view">
+        <field name="name">golok.vti.lab.form</field>
+        <field name="model">golok.vti.lab</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_blocks" type="object" class="oe_stat_button" icon="fa-calendar" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab">
+                            <field name="block_count" widget="statinfo" string="Availability"/>
+                        </button>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="institute_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="capacity"/>
+                        </group>
+                    </group>
+                    <field name="equipment_summary" placeholder="Equipment and tools available"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_lab_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.lab.kanban</field>
+        <field name="model">golok.vti.lab</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="kind"/></div>
+                        <div>Capacity · <field name="capacity"/></div>
+                        <field name="company_id" groups="base.group_multi_company" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_lab_search" model="ir.ui.view">
+        <field name="name">golok.vti.lab.search</field>
+        <field name="model">golok.vti.lab</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="kind"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_lab" model="ir.actions.act_window">
+        <field name="name">Laboratories and Workshops</field>
+        <field name="res_model">golok.vti.lab</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_lab_search"/>
+    </record>
+    <menuitem id="menu_lab" parent="menu_resources" action="action_lab" sequence="20"/>
+    <record id="view_block_list" model="ir.ui.view">
+        <field name="name">golok.vti.block.list</field>
+        <field name="model">golok.vti.block</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="instructor_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/>
+                <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <field name="start_at"/>
+                <field name="end_at"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_block_form" model="ir.ui.view">
+        <field name="name">golok.vti.block.form</field>
+        <field name="model">golok.vti.block</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+
+                        </group>
+                        <group>
+                            <field name="instructor_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" options="{'no_create': True}" readonly="id"/>
+                            <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab" options="{'no_create': True}" readonly="id"/>
+                            <field name="start_at"/>
+                            <field name="end_at"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_block_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.block.kanban</field>
+        <field name="model">golok.vti.block</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"><field name="instructor_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/></div>
+                        <div groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"><field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/></div>
+                        <div><field name="start_at"/></div>
+                        <div><field name="end_at"/></div>
+                        <field name="company_id" groups="base.group_multi_company" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_block_search" model="ir.ui.view">
+        <field name="name">golok.vti.block.search</field>
+        <field name="model">golok.vti.block</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="instructor_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"/>
+                <field name="lab_id" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_lab"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_block" model="ir.actions.act_window">
+        <field name="name">Availability Blocks</field>
+        <field name="res_model">golok.vti.block</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_block_search"/>
+    </record>
+    <menuitem id="menu_block" parent="menu_resources" action="action_block" sequence="30"/>
+    <record id="view_batch_list" model="ir.ui.view">
+        <field name="name">golok.vti.batch.list</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="year_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="capacity"/>
+                <field name="instructor_ids" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_batch_form" model="ir.ui.view">
+        <field name="name">golok.vti.batch.form</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_instructors" type="object" class="oe_stat_button" icon="fa-users" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor">
+                            <field name="instructor_count" widget="statinfo" string="Instructors"/>
+                        </button>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="can_manage" invisible="1"/>
+                    <field name="trade_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="name" readonly="not can_manage"/>
+                            <field name="code" readonly="not can_manage"/>
+                            <field name="company_id" readonly="id or not can_manage" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="institute_id" options="{'no_create': True}" readonly="not can_manage"/>
+                        </group>
+                        <group>
+                            <field name="course_id" options="{'no_create': True}" readonly="not can_manage"/>
+                            <field name="year_id" options="{'no_create': True}" readonly="not can_manage"/>
+                            <field name="date_start" readonly="not can_manage"/>
+                            <field name="date_end" readonly="not can_manage"/>
+                            <field name="capacity" readonly="not can_manage"/>
+                            <field name="instructor_ids" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" widget="many2many_tags" options="{'no_create': True}" domain="[('company_id', '=', company_id), ('trade_ids', 'in', [trade_id]), ('active', '=', True)]"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_batch_kanban" model="ir.ui.view">
+        <field name="name">golok.vti.batch.kanban</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="text-muted"><field name="code"/></div>
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div><field name="course_id"/></div>
+                        <div><field name="year_id"/></div>
+                        <div><field name="date_start"/></div>
+                        <div><field name="date_end"/></div>
+                        <div>Capacity · <field name="capacity"/></div>
+                        <div groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor"><field name="instructor_ids" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" widget="many2many_tags"/></div>
+                        <field name="company_id" groups="base.group_multi_company" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_batch_search" model="ir.ui.view">
+        <field name="name">golok.vti.batch.search</field>
+        <field name="model">golok.vti.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="course_id"/>
+                <field name="year_id"/>
+                <field name="instructor_ids" groups="golok_vocational_training_management.group_manager,golok_vocational_training_management.group_admin,golok_vocational_training_management.group_coordinator,golok_vocational_training_management.group_viewer,golok_vocational_training_management.group_instructor" widget="many2many_tags"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_batch" model="ir.actions.act_window">
+        <field name="name">Batches</field>
+        <field name="res_model">golok.vti.batch</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_batch_search"/>
+    </record>
+    <menuitem id="menu_batch" parent="menu_academics" action="action_batch" sequence="50"/>
+</odoo>
