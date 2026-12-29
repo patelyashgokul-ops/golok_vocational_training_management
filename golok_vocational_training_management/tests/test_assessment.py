@@ -81,6 +81,9 @@ class TestAssessment(AttendanceCase):
         officer.action_approve()
         self.assertEqual(self.learner.result, "pass")
         self.assertEqual(self.learner.marks, 199)
+        # T60: the same report filter changes after approval.
+        self.assertEqual(self.learner.search([("result", "=", "pass")]), self.learner)
+        self.assertNotIn(self.learner, self.learner.search([("result", "=", "pending")]))
 
     def test_t39_lineage(self):
         first = self.approve(0, 18)

@@ -9,3 +9,4 @@ from . import test_assessment
 from . import test_billing
 from . import test_certificate
 from . import test_lifecycle
+from . import test_reports

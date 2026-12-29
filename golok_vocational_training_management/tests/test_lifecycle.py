@@ -60,6 +60,10 @@ class TestLifecycle(TransactionCase):
             self.view.action_issue_certificate()
         replacement = cert.browse(cert.action_reissue()["res_id"])
         self.assertEqual(replacement.previous_id, cert)
+        # T61: both historical and active rows remain searchable in the register.
+        for state, expected in (("issued", replacement), ("cancelled", cert)):
+            self.assertEqual(cert.search([("state", "=", state), ("enrollment_id", "=", self.e.id)]), expected)
+            self.assertEqual(cert.search([("qr_reference", "=", expected.qr_reference)]), expected)
         self.assertNotEqual(replacement.name, cert.name)
         self.assertNotEqual(replacement.qr_reference, cert.qr_reference)
         self.assertEqual(self.logs("reissued").before, cert.name)
