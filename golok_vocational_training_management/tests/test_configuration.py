@@ -20,7 +20,7 @@ class TestConfiguration(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.a = cls.env.company
+        cls.a = cls.env["res.company"].create({"name": "VT First Company"})
         cls.b = cls.env["res.company"].create({"name": "VT Second Company"})
         cls.users = {}
         for role in (*ROLES, "unassigned"):
