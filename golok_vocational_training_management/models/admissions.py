@@ -340,7 +340,6 @@ class EnrollmentHistory(models.Model):
 class TransferWizard(models.TransientModel):
     _name = "golok.vti.transfer.wizard"
     _description = "Transfer Enrollment"
-    _check_company_auto = True
 
     enrollment_id = fields.Many2one("golok.vti.enrollment", required=True, readonly=True)
     company_id = fields.Many2one(related="enrollment_id.company_id", store=True)
@@ -348,6 +347,14 @@ class TransferWizard(models.TransientModel):
     source_id = fields.Many2one("golok.vti.batch", required=True, readonly=True, check_company=True)
     destination_id = fields.Many2one("golok.vti.batch", required=True, check_company=True)
     reason = fields.Text(required=True)
+
+    @api.constrains("enrollment_id", "source_id", "destination_id")
+    def _check_transfer_company(self):
+        for wizard in self:
+            batches = wizard.source_id | wizard.destination_id
+            batches.check_access("read")
+            if any(batch.company_id != wizard.enrollment_id.company_id for batch in batches):
+                raise ValidationError(_("Both batches must belong to the enrollment company."))
 
     def action_apply(self):
         self.ensure_one()
