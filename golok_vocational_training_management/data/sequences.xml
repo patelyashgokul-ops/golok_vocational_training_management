@@ -62,4 +62,32 @@
         <field name="padding">5</field>
         <field name="company_id" eval="False"/>
     </record>
+    <record id="sequence_instructor" model="ir.sequence">
+        <field name="name">Vocational Training / Instructors</field>
+        <field name="code">golok.vti.instructor</field>
+        <field name="prefix">INS-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_lab" model="ir.sequence">
+        <field name="name">Vocational Training / Laboratories and Workshops</field>
+        <field name="code">golok.vti.lab</field>
+        <field name="prefix">LAB-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_block" model="ir.sequence">
+        <field name="name">Vocational Training / Availability Blocks</field>
+        <field name="code">golok.vti.block</field>
+        <field name="prefix">BLO-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="sequence_batch" model="ir.sequence">
+        <field name="name">Vocational Training / Batches</field>
+        <field name="code">golok.vti.batch</field>
+        <field name="prefix">BAT-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
 </odoo>

@@ -15,6 +15,7 @@
         "data/sequences.xml",
         "views/configuration.xml",
         "views/academics.xml",
+        "views/resources.xml",
     ],
     "application": True,
     "installable": True,
