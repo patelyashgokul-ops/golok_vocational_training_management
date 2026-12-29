@@ -9,7 +9,7 @@ from odoo.tests.common import new_test_user
 MODULE = "golok_vocational_training_management"
 
 
-class TestResources(TransactionCase):
+class ResourceCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -55,6 +55,8 @@ class TestResources(TransactionCase):
     def as_role(self, record, role):
         return record.with_user(self.users[role]).with_context(allowed_company_ids=[self.a.id])
 
+
+class TestResources(ResourceCase):
     def test_t14_batch(self):
         self.assertEqual(self.batch.code, "EL-001")
         self.assertEqual(self.batch.course_id, self.course)
