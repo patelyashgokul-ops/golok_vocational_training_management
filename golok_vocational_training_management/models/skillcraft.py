@@ -20,6 +20,7 @@ class Institute(models.Model):
         db = self.env(context={"allowed_company_ids": company.ids, "no_reset_password": True,
                                "mail_notify_force_send": False, "tz": "Asia/Kolkata"})
         company = company.with_env(db)
+        company.partner_id.tz = "Asia/Kolkata"
         # Only the new synthetic company gets a chart. No national localization is required.
         db["account.chart.template"]._load("generic_coa", company, install_demo=False)
         inr = db.ref("base.INR")
