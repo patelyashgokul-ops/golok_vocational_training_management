@@ -5,7 +5,8 @@
     "support": "patelyash.gokul@gmail.com",
     "version": "20.0.1.0.0",
     "category": "Education",
-    "license": "Other proprietary",  # Internal baseline pending owner approval.
+    "license": "OPL-1",
+    "images": ["static/description/banner.gif"],
     "price": 149.0,
     "currency": "USD",
     "depends": ["base", "web", "mail", "account", "product"],
