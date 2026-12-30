@@ -28,6 +28,7 @@
         "views/dashboard.xml",
         "data/reminders.xml",
     ],
+    "demo": ["demo/skillcraft.xml"],
     "assets": {
         "web.assets_backend": [
             "golok_vocational_training_management/static/src/dashboard/*",

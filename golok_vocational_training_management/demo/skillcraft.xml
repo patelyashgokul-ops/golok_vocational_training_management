@@ -1,0 +1,6 @@
+<odoo noupdate="1">
+    <record id="skillcraft_company" model="res.company">
+        <field name="name">SkillCraft Vocational Training Institute</field>
+    </record>
+    <function model="golok.vti.institute" name="_load_skillcraft"/>
+</odoo>
