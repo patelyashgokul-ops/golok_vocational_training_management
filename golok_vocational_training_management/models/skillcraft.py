@@ -115,7 +115,10 @@ class Institute(models.Model):
             enrollment = office["golok.vti.enrollment"].create({"student_id": student.id, "batch_id": batch.id})
             enrollment.action_confirm()
             enrollment.action_start()
-            plan = enrollment.fee_plan_ids.with_user(team["accountant"])
+            plan = self.env["golok.vti.fee"].with_user(team["accountant"]).search([
+                ("company_id", "=", batch.company_id.id), ("reference", "=", enrollment.name),
+            ])
+            plan.ensure_one()
             plan.write({"billing_date": "2026-07-01"})
             plan.action_invoice()
             plan.invoice_id.action_post()
