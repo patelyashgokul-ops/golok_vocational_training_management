@@ -2,7 +2,7 @@
 
 1. Odoo 20 Communityના ડેટાબેઝ અને filestoreનો બૅકઅપ લો. પહેલા પરીક્ષણ માટે અલગ ડેટાબેઝ વાપરો.
 2. ZIP ને add-ons ડિરેક્ટરીમાં ખોલો. golok_vocational_training_management ફોલ્ડરમાં સીધી __manifest__.py ફાઇલ હોવી જોઈએ. Odooના Python environmentમાં qrcode અને સર્વર પર PDF પ્રિન્ટની સુવિધા ચકાસો.
-3. Odoo ફરી શરૂ કરો. Developer modeમાં Apps → Update Apps List પસંદ કરીને Vocational Training Institute Management ઇન્સ્ટોલ કરો. વાસ્તવિક કામ માટે demo data બંધ રાખો.
+3. Odoo ફરી શરૂ કરો. Developer modeમાં Apps → Update Apps List પસંદ કરીને Vocational Training ઇન્સ્ટોલ કરો. વાસ્તવિક કામ માટે demo data બંધ રાખો.
 4. દરેક કર્મચારીને યોગ્ય company અને Vocational Training role આપો. હિસાબ માટે Odooની મૂળ invoice પરવાનગી પણ તપાસો.
 5. Configuration → Institute Settingsમાં સંસ્થા, હાજરીની ટકાવારી, ફીની શરત અને સહી કરનારની વિગતો ભરો. શૈક્ષણિક વર્ષ અને સમયગાળો ઉમેરો.
 6. Academicsમાં ટ્રેડ, કોર્સ, અભ્યાસક્રમ અને પરીક્ષાના ગુણ નક્કી કરો. Resourcesમાં શિક્ષક, લૅબ અને બૅચ બનાવો. વિદ્યાર્થીની નોંધણી કરીને યોગ્ય બૅચમાં પ્રવેશ આપો.

@@ -1,5 +1,5 @@
 {
-    "name": "Vocational Training Institute Management",
+    "name": "Vocational Training",
     "summary": "Vocational courses, practical training and certification",
     "author": "Golok Technology",
     "support": "patelyash.gokul@gmail.com",
